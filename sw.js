@@ -1,5 +1,5 @@
 // Nett først, lagra kopi når telefonen er utan nett.
-const V='rf-13',S=['./','index.html','app.js','config.js','manifest.webmanifest','icon-192.png','archivo-black.woff'];
+const V='rf-14',S=['./','index.html','app.js','config.js','manifest.webmanifest','icon-192.png','archivo-black.woff'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(S)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET')return;

@@ -234,7 +234,7 @@ let mode='ny';const ERR={'auth/email-already-in-use':'Det finst alt ein konto me
 const kay=s=>$('kmsg').textContent=s,aerr=e=>kay(ERR[e.code]||'Noko gjekk gale. Prøv igjen.');
 function rKonto(){$('k-off').hidden=!!F;$('k-ut').hidden=!F||!!user;$('k-ver').hidden=!user||!!uid;$('k-inn').hidden=!uid;
 $('ny').setAttribute('aria-pressed',mode==='ny');$('inn').setAttribute('aria-pressed',mode==='inn');$('kreg').hidden=mode!=='ny';$('kreg2').hidden=mode!=='ny';$('kglemt').hidden=mode==='ny';$('kgo').textContent=mode==='ny'?'Lag konto':'Logg inn';$('kpw').autocomplete=mode==='ny'?'new-password':'current-password';
-if(user){$('vmail').textContent=user.email;$('imail').textContent=user.email}$('navk').textContent=uid?'Konto':'Logg inn'}
+if(user){$('vmail').textContent=user.email;$('imail').textContent=user.email;$('slem').value=user.email}$('navk').textContent=uid?'Konto':'Logg inn'}
 async function mailVer(){try{await F.sendEmailVerification(user,{url:location.href.split('#')[0]+'#konto'})}catch(e){if(e.code==='auth/unauthorized-continue-uri'||e.code==='auth/invalid-continue-uri')await F.sendEmailVerification(user);else throw e}}
 async function checkVer(quiet){if(!user||uid)return;try{await user.reload();if(user.emailVerified){await enter()}else if(!quiet)kay('E-posten er ikkje stadfesta enno. Opne lenka i e-posten først.')}catch(e){if(!quiet)aerr(e)}}
 async function enter(){const u=user;await u.getIdToken(true);const id=u.uid,ref=F.doc(F.db,'profiles',id),s=await F.getDoc(ref);let p=s.exists()?s.data():null;
@@ -252,6 +252,7 @@ $('kglemt').onclick=async()=>{const em=$('kem').value.trim();if(!em){kay('Skriv 
 $('vok').onclick=()=>checkVer();$('vny').onclick=async()=>{try{await mailVer();kay('Vi har sendt ein ny e-post.')}catch(e){aerr(e)}};
 $('vut').onclick=$('iut').onclick=async()=>{dirty=false;for(const k of ['prof','draft','reg'])LS.del(k);await F.signOut(F.auth)};
 $('slett').onclick=()=>{$('slettb').hidden=!$('slettb').hidden};
+$('slettb').onsubmit=e=>{e.preventDefault();$('slettj').click()};
 $('slettj').onclick=async()=>{const id=uid;try{await F.reauthenticateWithCredential(user,F.EmailAuthProvider.credential(user.email,$('slpw').value));for(const k of D5)if(!started(k))await F.deleteDoc(F.doc(F.db,'days',String(k),'lineups',id));await F.setDoc(F.doc(F.db,'profiles',id),{n:'Sletta',m:'Sletta',l:'',del:true,at:F.serverTimestamp()});for(const k of ['prof','draft','reg'])LS.del(k);await F.deleteUser(user);$('slpw').value='';$('slettb').hidden=true;kay('Kontoen er sletta.')}catch(e){aerr(e)}};
 
 /* Installer */
@@ -327,6 +328,8 @@ function tick(){const k=openDay();if(k!==lastOpen){const f=lastOpen!==-1;lastOpe
 function ur(a){const e=$('clock');if(e.children.length!==a.length)e.innerHTML=a.map(()=>'<span><b></b><em style="font-style:normal"></em></span>').join('');a.forEach(([v,t],i)=>{const c=e.children[i];c.firstChild.textContent=v;c.lastChild.textContent=t})}
 {const sky=document.querySelector('.sky');if(matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches)sky.addEventListener('pointermove',e=>sky.style.setProperty('--px',(.5-e.clientX/innerWidth)*2));
 sky.addEventListener('click',e=>{const p=e.target.closest('.pc');if(!p)return;p.classList.remove('opp');p.getBoundingClientRect();p.classList.add('opp')});sky.addEventListener('animationend',e=>{if(e.animationName==='opp')e.target.classList.remove('opp')})}
+/* Fjern e-post som nettlesaren sjølv har fylt inn i søkjefelta */
+for(const t of [300,1000,2500])setTimeout(()=>{for(const i of ['q','vq'])if($(i).value.includes('@')){$(i).value='';rList()}},t);
 function rAll(){loadMine();rLag();rTab();if(isAdm&&!adm.dirty){loadAdm();rAdm()}}
 {const q=LS.get('draft',null);if(q&&dcl(q.draft)){draft=dcl(q.draft);isSug=false;$('tn').value=q.n||'';$('mn').value=q.m||'';}}
 page();tick();setInterval(tick,1000);rKonto();poll();setInterval(poll,6e4);
