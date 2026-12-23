@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8"><title>Romjulsfantasy sjakk</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Sett sammen sjakklaget ditt til VM i hurtigsjakk og lyn, og følg poengene direkte.">
+<meta name="theme-color" content="#b3132b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Romjulsfantasy">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* Idé: rutene på sjakkbrettet er maskene i en strikket julegenser. Ullrødt dominerer, hvitt støtter, gult er bare kaptein. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c070c);--ink:light-dark(#2b0910,#fdeef0);--soft:light-dark(#73474f,#d3a6ae);--line:light-dark(#ecd3d7,#4a1a24);--tint:light-dark(#fbecee,#2d0e15);--red:#b3132b;--deep:#7f0a1c;--link:light-dark(#a00f25,#ff9aa8);--cap:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2{line-height:1.05;font-weight:700;letter-spacing:-.02em}h2{font-size:32px}h3{font-size:20px;line-height:1.2}
+.w{max-width:1240px;margin-inline:auto;padding-inline:max(16px,3vw)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:6px;padding:8px 16px;font-weight:600;background:var(--tint);color:var(--ink)}
+button:hover{filter:brightness(.95)}button:disabled{opacity:.45;cursor:not-allowed}
+.go{background:var(--red);color:#fff}
+input,select,textarea{font-size:16px;min-height:44px;width:100%;border:1px solid light-dark(#b98f96,#8a4d59);border-radius:6px;background:var(--bg);padding:8px 12px}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--red);flex:none;margin:0}
+:focus-visible{outline:3px solid light-dark(#2b0910,#ffd23f);outline-offset:2px}
+label{font-weight:600;font-size:15px}a{color:var(--link)}
+.soft{color:var(--soft)}.small{font-size:14px}.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--red);color:#fff}
+#knit{height:132px;background-repeat:repeat-x;background-position:center top;background-size:auto 132px}
+.top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between;padding-block:18px 20px}
+.top h1{font-size:clamp(34px,6vw,52px)}
+.top p{max-width:46ch}
+#clock{font-weight:700;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+nav{background:var(--deep);color:#fff;position:sticky;top:0;z-index:5}
+nav .w{display:flex;overflow-x:auto;gap:4px}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:12px 14px;border-bottom:4px solid transparent}
+nav a[aria-current]{border-color:#fff}nav svg{display:none}
+header{padding-top:env(safe-area-inset-top)}
+@media(max-width:760px){nav{position:fixed;inset:auto 0 0;padding-bottom:env(safe-area-inset-bottom)}nav .w{padding-inline:4px;gap:0}nav a{flex:1 1 0;text-align:center;font-size:13px;line-height:1.2;padding:8px 2px 7px;border:0;opacity:.8}nav a[aria-current]{opacity:1;background:#b3132b}nav svg{display:block;height:26px;margin:0 auto 3px}body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}}
+</style>
+<header>
+<div id="knit" role="img" aria-label="Strikket bord med sjakkbrikker"></div>
+<div class="w top"><div><h1>Romjulsfantasy</h1><p>Sett sammen sjakklaget ditt til VM i hurtigsjakk og lyn i Istanbul, 26.–30. desember.</p></div>
+<div><div class="small" id="clockl">Neste frist</div><div id="clock">–</div></div></div>
+</header>
+<nav aria-label="Sider"><div class="w"><a href="#lag"><span data-i="n"></span>Mitt lag</a><a href="#tabell"><span data-i="q"></span>Tabell</a><a href="#regler"><span data-i="b"></span>Regler</a><a href="#konto"><span data-i="k"></span><span id="navk">Logg inn</span></a><a href="#admin" id="navadm" hidden><span data-i="r"></span>Arrangør</a></div></nav>
+
+<main>
+<style>
+section{padding-block:28px 56px}
+.build{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+.meter{display:flex;gap:8px 28px;flex-wrap:wrap;margin:14px 0}
+.meter b{display:block;font-size:28px;line-height:1.1}.bad{color:light-dark(#c00020,#ff8c9b)}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 8px;padding:16px 10px;border-radius:8px;border:10px solid var(--deep);background:repeating-conic-gradient(#b3132b 0 25%,#c4344a 0 50%) 0 0/88px 88px;color:#fff}
+.slot{grid-column:span 2;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:end}
+.slot.e{grid-column:span 3}
+.slot svg{height:84px;width:auto;color:#fff;display:block}
+.slot.c svg{height:108px;color:var(--cap)}
+.slot.x svg{opacity:.35}
+.tag{background:#fff;color:#2b0910;border-radius:5px;padding:4px 6px;font-weight:700;font-size:14px;line-height:1.2;margin-top:6px;width:100%;max-width:150px;overflow-wrap:anywhere}
+.slot.c .tag{background:var(--cap)}.tag span{display:block;font-weight:500;font-size:13px}
+.slot div.b{display:flex;gap:4px;margin-top:4px}
+.slot button{background:#5f0614;color:#fff;padding:0;width:44px}
+.slot button.on{background:var(--cap);color:#2b0910}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:flex;gap:12px;align-items:center;margin-top:16px;padding:12px;background:var(--tint);border-radius:6px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0 12px}
+#msg{margin-top:12px;font-weight:600}
+.filt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 6px}.filt>:first-child{grid-column:1/-1}
+#list{list-style:none;margin:0;padding:0;max-height:900px;overflow-y:auto;border-top:2px solid var(--ink)}
+#list li{display:grid;grid-template-columns:30px minmax(0,1fr) auto 48px;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line)}
+#list svg{height:32px;color:light-dark(#b3132b,#ff8c9b)}
+#list li.in{background:var(--tint)}#list b{line-height:1.2;display:block}
+#list button{padding:0;width:44px;font-size:22px;background:var(--red);color:#fff}#list .in button{background:var(--deep)}
+.pr{font-weight:700;font-size:18px;text-align:right}
+@media(max-width:760px){.build{grid-template-columns:minmax(0,1fr)}#list{max-height:620px}}
+@media(max-width:420px){.slot svg{height:66px}.slot.c svg{height:84px}.board{border-width:6px;padding:12px 5px;gap:10px 5px}.tag{font-size:13px}}
+</style>
+<section id="p-lag" class="w"><div class="build">
+<div><h2 id="lagh">Laget ditt</h2><p id="lagp" class="soft" style="margin-top:6px"></p>
+<div class="meter num"><div><b id="m1"></b>mill. igjen</div><div><b id="m2"></b>spillere valgt</div><div><b id="m3"></b><span id="m3l">bytter</span></div></div>
+<div class="board" id="board"></div>
+<div class="acts"><button id="rnd">Tilfeldig lag</button><button id="undo">Angre</button><button id="clr">Tøm laget</button></div>
+<div class="chip"><input type="checkbox" id="trip"><label for="trip">Trippelkaptein <span class="soft" style="font-weight:400" id="tripl"></span></label></div>
+<div class="fields" id="names" hidden><div><label for="tn">Lagnavn</label><input id="tn" maxlength="30" placeholder="F.eks. Tårn og Glede"></div><div><label for="mn">Ditt navn</label><input id="mn" maxlength="30"></div><div><label for="lg">Miniliga (valgfritt)</label><input id="lg" maxlength="24" placeholder="F.eks. Familien"></div></div>
+<button class="go" id="save" style="margin-top:16px">Lagre laget</button>
+<p id="msg" role="status"></p>
+<div id="mine" style="margin-top:28px"></div>
+</div>
+<div><h2>Spillermarkedet</h2>
+<div class="filt"><input id="q" type="search" placeholder="Søk på navn eller land" aria-label="Søk på navn eller land"><select id="so" aria-label="Sorter"><option value="pr">Dyrest først</option><option value="pa">Billigst først</option><option value="pt">Flest poeng</option><option value="r">Hurtigrating</option><option value="b">Lynrating</option></select><select id="fi" aria-label="Vis"><option value="all">Alle spillere</option><option value="nor">Norske</option><option value="aff">Har råd til</option></select></div>
+<ul id="list"></ul><p class="small soft" style="margin-top:8px">H er hurtigrating, L er lynrating. Tall fra VM-startlistene på Chess-Results, 22. desember 2026.</p></div>
+</div></section>
+
+<style>
+.row{border-bottom:1px solid var(--line)}.row summary{display:grid;grid-template-columns:42px minmax(0,1fr) 74px 74px;gap:10px;align-items:center;padding:12px 4px;cursor:pointer;list-style:none}
+.row summary::-webkit-details-marker{display:none}.row.me{background:var(--tint)}
+.row .rk{font-size:24px;font-weight:700}.row .t{font-size:24px;font-weight:700;text-align:right}.row .d{text-align:right}
+.head{display:grid;grid-template-columns:42px minmax(0,1fr) 74px 74px;gap:10px;padding:8px 4px;border-bottom:2px solid var(--ink);font-size:14px;font-weight:600}.head :nth-child(n+3){text-align:right}
+.brk{padding:4px 4px 18px 52px}.brk h3{font-size:16px;margin-top:12px;display:flex;justify-content:space-between}
+.brk ul{margin:4px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 24px}.brk li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:3px 0}
+#mine .brk{padding-left:0}
+.empty{background:var(--red);color:#fff;border-radius:8px;padding:32px 24px;margin-top:16px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}.empty svg{height:120px}.empty div{flex:1 1 240px}
+@media(max-width:480px){.brk{padding-left:4px}.row summary,.head{grid-template-columns:32px minmax(0,1fr) 56px 60px}}
+</style>
+<section id="p-tabell" class="w" hidden><h2>Ligaen</h2><p id="live" class="soft" style="margin-top:6px"></p><p id="terr" class="bad" role="status"></p><div class="filt" style="grid-template-columns:minmax(0,340px) auto;justify-content:start"><select id="lf" aria-label="Velg miniliga" style="grid-column:auto"></select><button id="opp">Oppdater</button></div><div id="tab"></div></section>
+
+<style>
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px 48px;margin-top:20px}
+.rules ul{margin:10px 0 0;padding-left:20px}.rules li{margin-bottom:6px}
+.pts{display:grid;grid-template-columns:1fr auto auto;gap:0 20px;margin-top:10px}.pts>*{padding:8px 0;border-bottom:1px solid var(--line)}.pts b{text-align:right;font-size:18px}
+.day{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}.day>b{font-size:20px;line-height:1.2}
+</style>
+<section id="p-regler" class="w" hidden><h2>Slik spiller du</h2><div class="rules">
+<div><h3>Laget</h3><ul><li>Velg 7 spillere fra åpen klasse: 6 spillere og 1 kaptein.</li><li>Du har 70 mill. å bruke. Prisen følger snittet av hurtig- og lynrating.</li><li>Maks 3 spillere fra samme land. Spillere under FIDE-flagg regnes som ett land.</li><li>Kapteinen får doble poeng.</li><li>Magnus Carlsen kan være på laget, men ikke være kaptein.</li><li>Trippelkaptein gir tredoble poeng én spilledag. Du kan bruke det én gang.</li></ul></div>
+<div><h3>Bytter og frister</h3><ul><li>Laget låses kl. 12.00 norsk tid hver spilledag, når første runde starter.</li><li>Du har 2 gratis bytter før hver dag. Hvert ekstra bytte koster 8 poeng.</li><li>Før lynsjakken starter 29. desember er alle bytter gratis.</li><li>Kapteinen kan du bytte fritt før hver frist.</li><li>Gjør du ingenting, spiller laget videre som det er.</li><li>Andres lag blir synlige når fristen er ute.</li><li>Alle som bekrefter e-posten, er med i hovedligaen. Skriv samme miniliganavn som vennene dine for å få en egen tabell.</li></ul></div>
+<div><h3>Poeng</h3><div class="pts"><span></span><b>Hurtig</b><b>Lyn</b><span>Seier</span><b>6</b><b>4</b><span>Remis</span><b>3</b><b>2</b><span>Tap</span><b>0</b><b>0</b><span>Verdensmester</span><b>+30</b><b>+30</b><span>2. plass</span><b>+22</b><b>+22</b><span>3. plass</span><b>+16</b><b>+16</b><span>4.–10. plass</span><b>+8</b><b>+8</b><span>11.–25. plass</span><b>+4</b><b>+4</b></div><p class="small soft" style="margin-top:8px">Resultatene kommer direkte fra Lichess. Plasseringsbonusen legges til når turneringen er ferdig. Partier i omspill og sluttspill gir ikke egne poeng, men avgjør plasseringen.</p></div>
+<div><h3>Program, norsk tid</h3><div id="prog"></div><p class="small soft" style="margin-top:8px">NRK1 og NRK TV sender fra kl. 11.45 hver dag.</p></div>
+</div></section>
+
+<style>
+.adm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:36px 48px;margin-top:20px}.adm label{display:block;margin:12px 0 4px}.adm .chip label{margin:0}
+#at{width:100%;border-collapse:collapse;margin-top:12px}#at td,#at th{padding:4px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}#at input:not([type=checkbox]){width:70px;padding:4px 8px}
+</style>
+<style>
+.konto{max-width:560px}.konto label{display:block;margin:14px 0 4px}.seg{display:flex;gap:8px;margin-top:16px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.box{background:var(--red);color:#fff;border-radius:8px;padding:22px 20px;margin-top:28px}.box button{background:#fff;color:#7f0a1c;margin-top:12px}
+.lnk{background:none;padding:8px 0;color:var(--link);text-decoration:underline}.txt{max-width:68ch}.txt h3{margin:24px 0 6px}.txt p{margin-bottom:8px}
+</style>
+<section id="p-konto" class="w" hidden><div class="konto"><h2>Konto</h2>
+<p id="k-off" style="margin-top:10px">Innlogging er ikke koblet til ennå. Arrangøren må fylle inn config.js.</p>
+<div id="k-ut" hidden><p class="soft" style="margin-top:6px">Du trenger en konto for å lagre laget og være med i ligaen.</p>
+<div class="seg"><button id="ny" type="button">Ny konto</button><button id="inn" type="button">Jeg har konto</button></div>
+<form id="kform" novalidate><div id="kreg"><label for="ktn">Lagnavn</label><input id="ktn" maxlength="30"><label for="kmn">Navnet ditt, synlig for andre</label><input id="kmn" maxlength="30" autocomplete="name"></div>
+<label for="kem">E-post</label><input id="kem" type="email" autocomplete="email"><label for="kpw">Passord</label><input id="kpw" type="password" minlength="8">
+<p id="kreg2" class="small soft" style="margin-top:10px">Minst 8 tegn. E-posten vises ikke for andre. Når du lager konto, godtar du <a href="#personvern">personvernerklæringen</a>.</p>
+<div class="acts"><button class="go" id="kgo">Lag konto</button><button class="lnk" type="button" id="kglemt">Glemt passordet?</button></div></form></div>
+<div id="k-ver" hidden><h3 style="margin-top:16px">Bekreft e-posten din</h3><p style="margin-top:6px">Vi har sendt en lenke til <b id="vmail"></b>. Åpne den, og kom tilbake hit. Finner du den ikke, så se i søppelposten.</p><div class="acts"><button class="go" id="vok">Jeg har bekreftet</button><button id="vny">Send på nytt</button><button id="vut">Logg ut</button></div></div>
+<div id="k-inn" hidden><p style="margin-top:6px">Du er logget inn som <b id="imail"></b>, og laget ditt er med i hovedligaen.</p><div class="acts"><a href="#lag" style="padding:10px 0">Gå til laget</a><button id="iut">Logg ut</button><button id="slett">Slett kontoen</button></div>
+<div id="slettb" hidden><label for="slpw">Skriv passordet for å slette kontoen for godt</label><input id="slpw" type="password" autocomplete="current-password"><div class="acts"><button class="go" id="slettj">Slett for godt</button></div></div></div>
+<p id="kmsg" role="status" style="margin-top:14px;font-weight:600"></p>
+<div class="box" id="app"><h3>Få appen på telefonen</h3><p id="itxt" style="margin-top:6px"></p><button id="ibtn" hidden>Installer appen</button></div>
+</div></section>
+<section id="p-personvern" class="w" hidden><div class="txt"><h2>Personvern</h2>
+<h3>Hva vi lagrer</h3><p>E-postadressen din, lagnavnet, navnet du oppgir, eventuell miniliga og lagene du setter opp. Passordet håndteres av Google Firebase, og arrangøren kan ikke se det.</p>
+<h3>Hva vi bruker det til</h3><p>E-posten brukes til innlogging, bekreftelse og nytt passord. Lagnavn, navn, miniliga og lag vises for andre innloggede deltakere. Laget ditt vises først når fristen er ute.</p>
+<h3>Hvem som behandler det</h3><p>Innlogging og lagring skjer hos Google Firebase. Siden ligger på GitHub Pages, skrifttypen hentes fra Google Fonts, og resultatene hentes fra Lichess. Disse tjenestene ser IP-adressen din når appen er i bruk.</p>
+<h3>Slette kontoen</h3><p>Du kan slette kontoen selv på kontosiden. Da fjernes navn, lagnavn og e-post. Lag fra dager som allerede er låst, blir liggende uten navn. Vil du ha dem fjernet også, eller har du spørsmål, kontakt <span class="kontakt"></span>.</p></div></section>
+<style>
+.adm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:36px 48px;margin-top:20px}.adm label{display:block;margin:12px 0 4px}.adm .chip label{margin:0}
+#at{width:100%;border-collapse:collapse;margin-top:12px}#at td,#at th{padding:4px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}#at input:not([type=checkbox]){width:64px;padding:4px 8px}
+</style>
+<section id="p-admin" class="w" hidden><h2>Arrangør</h2><div class="adm"><div>
+<h3>Direkte resultater</h3><label for="src">Lenke til en runde på Lichess</label><textarea id="src" rows="3"></textarea><p class="small soft">Appen finner selv de andre bordene i samme sending. Legg inn flere lenker, én per linje, hvis noe mangler.</p><div class="acts"><button id="srct">Test</button><button class="go" id="srcs">Lagre lenken</button></div><p id="smsg" role="status" style="margin-top:10px;font-weight:600"></p>
+<h3 style="margin-top:32px">Rett resultater</h3><label for="ad">Spilledag</label><select id="ad"></select>
+<label for="paste">Lim inn stillingen fra Chess-Results</label><textarea id="paste" rows="5" placeholder="Kopier hele tabellen «Ranking after Round …»"></textarea><div class="acts"><button id="parse">Les tabellen</button></div>
+<div class="chip"><input type="checkbox" id="fin"><label for="fin">Sluttstilling: gi plasseringsbonus</label></div>
+<div class="acts"><button class="go" id="asave">Lagre resultatene</button></div><p id="amsg" role="status" style="margin-top:10px;font-weight:600"></p>
+<h3 style="margin-top:32px">Deltakere</h3><div id="alist"></div></div>
+<div><h3>Poeng totalt i turneringen</h3><p class="small soft">Tomme felt bruker Lichess, vist i grått. Det du skriver, overstyrer summen etter dagens siste runde.</p><table id="at"><thead><tr><th>Spiller</th><th>Poeng</th><th>Plass</th><th>Trukket</th></tr></thead><tbody id="atb"></tbody></table></div>
+</div></section>
+</main>
+<footer style="background:var(--deep);color:#fff"><div class="w small" style="padding-block:24px">Uoffisielt fantasyspill, uten tilknytning til FIDE eller NRK. Resultater fra Lichess. <a href="#personvern" style="color:#fff">Personvern</a></div></footer>
+
+<script src="config.js"></script><script type="module" src="app.js"></script></body></html>

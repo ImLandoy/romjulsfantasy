@@ -1,0 +1,284 @@
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).replace(/ø/gi,'o').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+/* visningsnavn | navn på Chess-Results | land | hurtig | lyn */
+const RAW=`Magnus Carlsen|Carlsen, Magnus|NOR|2792|2867
+Arjun Erigaisi|Erigaisi, Arjun|IND|2741|2788
+Ian Nepomniachtchi|Nepomniachtchi, Ian|FIDE|2731|2734
+R Praggnanandhaa|Praggnanandhaa, R|IND|2728|2692
+Levon Aronian|Aronian, Levon|USA|2727|2752
+Nihal Sarin|Nihal, Sarin|IND|2712|2721
+Vladislav Artemiev|Artemiev, Vladislav|FIDE|2707|2693
+Nodirbek Abdusattorov|Abdusattorov, Nodirbek|UZB|2701|2787
+Fabiano Caruana|Caruana, Fabiano|USA|2701|2711
+Maxime Vachier-Lagrave|Vachier-Lagrave, Maxime|FRA|2695|2739
+Hans Niemann|Niemann, Hans Moke|USA|2694|2712
+Jeffery Xiong|Xiong, Jeffery|USA|2694|2703
+Parham Maghsoodloo|Maghsoodloo, Parham|IRI|2689|2638
+Alexey Sarana|Sarana, Alexey|SRB|2681|2669
+Yu Yangyi|Yu, Yangyi|CHN|2679|2722
+Jan-Krzysztof Duda|Duda, Jan-Krzysztof|POL|2678|2718
+Daniil Dubov|Dubov, Daniil|FIDE|2677|2779
+Dmitry Andreikin|Andreikin, Dmitry|FIDE|2676|2686
+Alexander Grischuk|Grischuk, Alexander|FIDE|2671|2697
+Ruslan Ponomariov|Ponomariov, Ruslan|UKR|2666|2625
+Anish Giri|Giri, Anish|NED|2664|2693
+Andrey Esipenko|Esipenko, Andrey|FIDE|2658|2645
+Haik Martirosyan|Martirosyan, Haik M.|ARM|2640|2652
+Daniel Dardha|Dardha, Daniel|BEL|2631|2581
+Baadur Jobava|Jobava, Baadur|GEO|2631|2610
+Vincent Keymer|Keymer, Vincent|GER|2631|2660
+Volodar Murzin|Murzin, Volodar|FIDE|2631|2670
+Rauf Mamedov|Mamedov, Rauf|AZE|2630|2648
+Denis Lazavik|Lazavik, Denis|BLR|2626|2644
+Gabriel Sargissian|Sargissian, Gabriel|ARM|2622|2574
+Shant Sargsyan|Sargsyan, Shant|ARM|2622|2578
+David Antón|Anton Guijarro, David|ESP|2620|2560
+Vasyl Ivantsjuk|Ivanchuk, Vasyl|UKR|2619|2621
+Nodirbek Yakubboev|Yakubboev, Nodirbek|UZB|2615|2585
+Aravindh Chithambaram|Aravindh, Chithambaram Vr.|IND|2612|2562
+Nils Grandelius|Grandelius, Nils|SWE|2611|2592
+José Martínez|Martinez Alcantara, Jose Eduardo|MEX|2611|2580
+Bogdan-Daniel Deac|Deac, Bogdan-Daniel|ROU|2609|2650
+Maxim Matlakov|Matlakov, Maxim|FIDE|2604|2614
+Jorden van Foreest|Van Foreest, Jorden|NED|2603|2620
+Alexandr Predke|Predke, Alexandr|SRB|2600|2587
+Ma Qun|Ma, Qun|CHN|2597|2582
+Raunak Sadhwani|Sadhwani, Raunak|IND|2597|2678
+Kirill Alekseenko|Alekseenko, Kirill|AUT|2595|2620
+Pranav V|Pranav, V|IND|2594|2586
+Marc'Andria Maurizzi|Maurizzi, Marcandria|FRA|2591|2590
+Aleksandr Shimanov|Shimanov, Aleksandr|FIDE|2589|2558
+Arseniy Nesterov|Nesterov, Arseniy|FIDE|2588|2546
+Salem Saleh|Salem, A.R. Saleh|UAE|2585|2608
+Matthias Blübaum|Bluebaum, Matthias|GER|2583|2608
+Lu Shanglei|Lu, Shanglei|CHN|2583|2693
+Bu Xiangzhi|Bu, Xiangzhi|CHN|2581|2714
+Aydin Suleymanli|Suleymanli, Aydin|AZE|2581|2566
+Benjamin Bok|Bok, Benjamin|NED|2580|2612
+Eduardo Iturrizaga|Iturrizaga Bonelli, Eduardo|ESP|2577|2620
+Amin Tabatabaei|Tabatabaei, M. Amin|IRI|2575|2611
+Maxime Lagarde|Lagarde, Maxime|FRA|2572|2605
+Rasmus Svane|Svane, Rasmus|GER|2565|2620
+Giga Quparadze|Quparadze, Giga|GEO|2561|2575
+Aram Hakobyan|Hakobyan, Aram|ARM|2558|2595
+David Paravyan|Paravyan, David|FIDE|2553|2614
+Pranesh M|Pranesh, M|IND|2552|2589
+Dmitrij Kollars|Kollars, Dmitrij|GER|2546|2584
+Ediz Gürel|Gurel, Ediz|TUR|2539|2599
+Yağız Kaan Erdoğmuş|Erdogmus, Yagiz Kaan|TUR|2536|2579
+Elham Amar|Amar, Elham|NOR|2521|2584
+Johan-Sebastian Christiansen|Christiansen, Johan-Sebastian|NOR|2492|2546
+Kristian Stuvik Holm|Holm, Kristian Stuvik|NOR|2440|2552
+Semen Mitusov|Mitusov, Semen|NOR|2430|2403
+Håvard Haug|Haug, Havard|NOR|2423|2590
+Aksel Bu Kvaløy|Kvaloy, Aksel Bu|NOR|2346|2434`;
+const P=RAW.split('\n').map(l=>{const [n,k,f,r,b]=l.split('|'),a=(+r + +b)/2;return{id:norm(k).replace(/ /g,'-'),n,k:norm(k),f,r:+r,b:+b,pr:Math.round((4+14.5*Math.pow(Math.max(0,(a-2480)/350),1.6))*2)/2}});
+const M=new Map(P.map(p=>[p.id,p])),BUD=70,N=7,MAXF=3,FREE=2,COST=8;
+const DAYS=[null,
+{d:'26. des.',t:'2026-12-26T12:00:00+01:00',k:'r',l:'Hurtig, runde 1–5',s:'Runder kl. 12.00, 13.20, 14.40, 16.00 og 17.20.',lo:1,mx:5},
+{d:'27. des.',t:'2026-12-27T12:00:00+01:00',k:'r',l:'Hurtig, runde 6–9',s:'Runder kl. 12.00, 13.20, 14.40 og 16.00.',lo:6,mx:9},
+{d:'28. des.',t:'2026-12-28T12:00:00+01:00',k:'r',l:'Hurtig, runde 10–13',s:'Runder kl. 12.00, 13.20, 14.40 og 16.00. Eventuelt omspill kl. 17.30.',lo:10,mx:13},
+{d:'29. des.',t:'2026-12-29T12:00:00+01:00',k:'b',l:'Lyn, runde 1–13',s:'Ny runde hver halvtime fra kl. 12.00 til 18.00.',lo:1,mx:13},
+{d:'30. des.',t:'2026-12-30T12:00:00+01:00',k:'b',l:'Lyn, runde 14–19 og sluttspill',s:'Runder fra kl. 12.00 til 14.30. Semifinaler kl. 15.30, finale kl. 17.15.',lo:14,mx:19}];
+const D5=[1,2,3,4,5],dl=k=>Date.parse(DAYS[k].t),started=k=>Date.now()>=dl(k),openDay=()=>D5.find(k=>!started(k))||0;
+const f1=x=>x.toFixed(1).replace('.',','),pn=x=>String(Math.round(x*10)/10).replace('.',',');
+
+/* Strikkede brikker */
+const G={
+p:['...........','...........','....###....','...#####...','...#####...','....###....','...#####...','....###....','....###....','...#####...','..#######..','..#######..'],
+n:['...........','....#.#....','...#####...','..##.####..','.########..','.###.#####.','.....#####.','....#####..','...#####...','...######..','..########.','..########.'],
+b:['.....#.....','....###....','...##.##...','...#.###...','...#####...','....###....','...#####...','....###....','....###....','...#####...','..#######..','.#########.'],
+r:['...........','.##.###.##.','.##.###.##.','.#########.','..#######..','...#####...','...#####...','...#####...','...#####...','..#######..','.#########.','.#########.'],
+q:['.....#.....','.#..###..#.','.#.#.#.#.#.','.#########.','.#########.','..#######..','...#####...','....###....','....###....','...#####...','..#######..','.#########.'],
+k:['.....#.....','....###....','.....#.....','.###.#.###.','###########','###.###.###','.#########.','..#######..','...#####...','...#####...','..#######..','.#########.']};
+const st=(x,y)=>`M${x} ${y}l5 4v6l-5-4zM${x+10} ${y}l-5 4v6l5-4z`;
+const stitch=(g,ox=0,oy=0)=>g.map((r,y)=>[...r].map((c,x)=>c==='#'?st((x+ox)*10,(y+oy)*10):'').join('')).join('');
+const SV={};for(const k in G)SV[k]=`<svg viewBox="0 0 110 126" aria-hidden="true"><path fill="currentColor" d="${stitch(G[k])}"/></svg>`;
+const kind=p=>p.pr>=12?'q':p.pr>=9.5?'r':p.pr>=7.5?'b':p.pr>=5.5?'n':'p';
+{const seq=['p','n','b','r','q','k'],W=seq.length*14;let all='',w='';
+for(let y=0;y<19;y++)for(let x=0;x<W;x++)all+=st(x*10,y*10);
+for(let x=0;x<W;x++){if(x%2)w+=st(x*10,0)+st(x*10,170);else w+=st(x*10,10)+st(x*10,180);if(x%4<2)w+='';}
+seq.forEach((k,i)=>{w+=stitch(G[k],i*14+1,3);const c=i*14+13;for(const [dx,dy] of [[0,0],[-1,1],[1,1],[0,2]])if(c+dx<W&&dx<1)w+=st((c+dx)*10,(7+dy)*10);});
+$('knit').style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W*10} 196"><path fill="#fff" fill-opacity=".09" d="${all}"/><path fill="#fff" d="${w}"/></svg>`)}")`;}
+
+/* Tilstand */
+const C=window.RF||{},sug=['carlsen-magnus','dubov-daniil','giri-anish','murzin-volodar','lu-shanglei','haug-havard','amar-elham'];
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem('rf-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('rf-'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('rf-'+k)}catch(e){}}};
+let teams={},results={},cfg={out:[],src:''},F=null,user=null,uid=null,isAdm=false,ready=false,own=null,loadErr='';
+let draft={p:sug.slice(),c:sug[1],x:false},dirty=false,isSug=true,hist=[],adm={day:0,cum:{},rank:{},fin:false,dirty:false};
+const NOC='carlsen-magnus',defC=p=>p.filter(i=>i!==NOC).sort((a,b)=>M.get(b).pr-M.get(a).pr)[0]||null;
+const clean=l=>{if(!l||!Array.isArray(l.p))return null;const p=[...new Set(l.p)].filter(i=>M.has(i)).slice(0,N);return{p,c:l.c!==NOC&&p.includes(l.c)?l.c:defC(p),x:!!l.x}};
+const cost=p=>p.reduce((s,i)=>s+M.get(i).pr,0);
+const problems=l=>{const o=[],n=l.p.length;if(n<N)o.push(`Velg ${N-n} ${N-n===1?'spiller':'spillere'} til.`);if(cost(l.p)>BUD)o.push(`Laget er ${f1(cost(l.p)-BUD)} mill. for dyrt.`);const c={};l.p.forEach(i=>c[M.get(i).f]=(c[M.get(i).f]||0)+1);for(const f in c)if(c[f]>MAXF)o.push(`Du har ${c[f]} spillere fra ${f}, maks er ${MAXF}.`);return o};
+const raw=(t,k)=>{for(let j=k;j>0;j--){const l=clean(t?.d?.[j]);if(l)return{...l,x:j===k&&l.x}}return null};
+const free=(k,prev)=>k===1||k===4||!prev;
+const swaps=(a,b)=>a.p.filter(i=>!b.p.includes(i)).length;
+const bonus=r=>r===1?30:r===2?22:r===3?16:r>=4&&r<=10?8:r>=11&&r<=25?4:0;
+const lineup=(id,k)=>raw(teams[id],k);
+
+/* Poeng: Lichess gir resultat per runde, arrangøren kan overstyre summen etter en dag */
+let live=LS.get('live',{}),scores={r:{},b:{}},liveInfo={at:0,err:'',on:[]};
+function buildScores(){scores={r:{},b:{}};for(const id in live){const r=live[id];if(!r.k)continue;for(const [p,v] of r.g){(scores[r.k][p]??={})[r.n]=v}}}
+function cumAt(id,k){const d=DAYS[k],o=results[k]?.cum?.[id];if(typeof o==='number')return o;let s=k>1&&DAYS[k-1].k===d.k?cumAt(id,k-1):0;const g=scores[d.k][id];if(g)for(let n=d.lo;n<=d.mx;n++)s+=g[n]||0;return s}
+const hasData=k=>!!results[k]||Object.values(live).some(r=>r.k===DAYS[k].k&&r.n>=DAYS[k].lo&&r.n<=DAYS[k].mx&&r.g.length);
+function pp(id,k){const d=DAYS[k],prev=k>1&&DAYS[k-1].k===d.k?cumAt(id,k-1):0;let v=Math.max(0,cumAt(id,k)-prev)*(d.k==='r'?6:4);const r=results[k];if((k===3||k===5)&&r?.fin)v+=bonus(+r.rank?.[id]);return v}
+const tot=id=>D5.reduce((s,k)=>s+pp(id,k),0);
+function brk(id){let used=false,sum=0;const days=[];for(const k of D5){if(!started(k))break;const l=lineup(id,k);if(!l||problems(l).length){days.push({k,none:true,pts:0});continue}
+const x=l.x&&!used;if(x)used=true;const prev=k>1?lineup(id,k-1):null,ex=free(k,prev)?0:Math.max(0,swaps(l,prev)-FREE)*COST;
+const ps=l.p.map(i=>({i,c:i===l.c,v:pp(i,k)*(i===l.c?(x?3:2):1)})),pts=ps.reduce((s,a)=>s+a.v,0)-ex;sum+=pts;days.push({k,ps,ex,x,pts})}return{days,sum}}
+const brkH=b=>[...b.days].reverse().map(d=>`<h3><span>${DAYS[d.k].d} ${esc(DAYS[d.k].l)}</span><span class="num">${pn(d.pts)} p</span></h3>`+(d.none?'<p class="soft">Ikke noe gyldig lag denne dagen.</p>':`<ul class="num">${d.ps.sort((a,b)=>b.v-a.v).map(a=>`<li><span>${esc(M.get(a.i).n)}${a.c?` <b>(${d.x?'trippelkaptein':'kaptein'})</b>`:''}</span><b>${pn(a.v)}</b></li>`).join('')}</ul>${d.ex?`<p class="small">Ekstra bytter: −${d.ex} poeng</p>`:''}`)).join('');
+
+/* Lichess */
+const TOK=new Map(P.map(p=>[p.k.split(' ').sort().join(' '),p.id])),SUR=new Map(RAW.split('\n').map((l,i)=>[P[i].id,norm(l.split('|')[1].split(',')[0]).split(' ')]));
+function who(q){const t=norm(q.name||'').split(' ').filter(Boolean),e=TOK.get([...t].sort().join(' '));if(e)return e;
+const c=P.filter(p=>{const s=SUR.get(p.id),rest=p.k.split(' ').filter(x=>!s.includes(x)),tr=t.filter(x=>!s.includes(x));return s.every(x=>t.includes(x))&&(p.f==='FIDE'||!q.fed||q.fed===p.f)&&rest.some(x=>tr.some(y=>x[0]===y[0]&&(x.length<2||y.length<2||x.startsWith(y)||y.startsWith(x))))});return c.length===1?c[0].id:null}
+const PT={'1-0':[1,0],'0-1':[0,1],'½-½':[.5,.5],'1/2-1/2':[.5,.5]};
+let wait=0;async function lj(path){if(Date.now()<wait)throw Error('Lichess ber oss vente litt.');const r=await fetch('https://lichess.org/api/broadcast/'+path,{headers:{Accept:'application/json'}});if(r.status===429){wait=Date.now()+9e4;throw Error('Lichess ber oss vente litt.')}if(!r.ok)throw Error('Lichess svarte med feil '+r.status+'.');return r.json()}
+const srcIds=()=>[...new Set(String(cfg.src||C.lichess||'').split(/[\s,]+/).map(s=>s.split(/[?#]/)[0].replace(/\/$/,'').split('/').pop()).filter(s=>/^\w{8}$/.test(s)))];
+const kindOf=n=>{const s=String(n).replace(/rapid\s*(&|and|og)\s*blitz/ig,'');if(/women|kvinn/i.test(s)||!/open/i.test(s))return'';return/blitz/i.test(s)?'b':/rapid/i.test(s)?'r':''};
+const parseGames=j=>(j.games||[]).map(g=>({p:(g.players||[]).map(who),s:g.status}));
+let tours=null,tourAt=0,tourSrc='';
+async function findTours(){const ids=srcIds();if(tours&&tourSrc===ids.join()&&Date.now()-tourAt<6e5)return tours;const o=new Map();for(const id of ids){const j=await lj('-/-/'+id);for(const t of (j.group?.tours||[j.tour]).concat(j.tour||[])){const k=t&&kindOf(t.name);if(k)o.set(t.id,{id:t.id,name:t.name,k})}}tours=[...o.values()];tourAt=Date.now();tourSrc=ids.join();return tours}
+let busy=false;async function poll(force){if(busy||(!force&&document.hidden))return;const k=[...D5].reverse().find(started);if(!k||Date.now()>dl(5)+4*864e5)return;busy=true;
+try{const on=[];for(const t of await findTours()){if(t.k==='b'&&DAYS[k].k==='r')continue;const old=Object.values(live).filter(r=>r.t===t.id);if(t.k!==DAYS[k].k&&old.filter(r=>r.f).length>=13)continue;
+const j=await lj(t.id);for(const r of j.rounds||[]){const n=+(String(r.name).match(/(?:round|runde|rd)\D*(\d+)/i)||[])[1];if(!n||n>(t.k==='r'?13:19)||live[r.id]?.f)continue;if(!r.finished&&!r.ongoing&&!(r.startsAt&&r.startsAt<Date.now()))continue;
+const gs=parseGames(await lj('-/-/'+r.id)),g=[];let open=0;for(const x of gs){const s=PT[x.s];if(!s){open++;continue}x.p.forEach((i,z)=>{if(i)g.push([i,s[z]])})}
+if(open&&!r.finished)on.push(n);live[r.id]={t:t.id,k:t.k,n,g,f:!!r.finished&&(!open||Date.now()-r.startsAt>108e5)}}}
+liveInfo={at:Date.now(),err:'',on:[...new Set(on)]};LS.set('live',live)}catch(e){liveInfo.err=e.message==='Failed to fetch'?'Får ikke kontakt med Lichess.':e.message}
+busy=false;buildScores();rLag();rTab()}
+buildScores();
+
+/* Eget lag */
+const prevL=()=>{const k=openDay();return k>1?raw(own,k-1):null};
+const tripUsed=()=>{const k=openDay();return D5.filter(j=>j<k).some(j=>own?.d?.[j]?.x)};
+function loadMine(){if(dirty)return;const l=own&&raw(own,openDay()||5);if(l){draft=l;isSug=false}
+for(const [i,f] of [['tn','n'],['mn','m'],['lg','l']])if(own?.[f]!=null&&document.activeElement!==$(i))$(i).value=own[f]}
+const keep=()=>LS.set('draft',{draft,n:$('tn').value,m:$('mn').value,l:$('lg').value});
+function edit(fn){hist.push(JSON.stringify(draft));if(hist.length>30)hist.shift();fn();if(draft.c===NOC||!draft.p.includes(draft.c))draft.c=defC(draft.p);dirty=true;isSug=false;$('msg').textContent='';keep();rLag()}
+const short=p=>{const w=p.n.split(' ');return p.n.length<13?p.n:/^(Yu|Lu|Bu|Ma) |^R | [VM]$/.test(p.n)?p.n.replace(/^R /,''):p.n.startsWith('Jorden')?'Van Foreest':w[w.length-1]};
+function rBoard(){const k=openDay(),o=draft.p.filter(i=>i!==draft.c).sort((a,b)=>M.get(b).pr-M.get(a).pr),s=[o[0],o[1],o[2],draft.c,o[3],o[4],o[5]];
+$('board').innerHTML=s.map((i,j)=>{const e=[0,1,5,6].includes(j)?' e':'',c=j===3;if(!i)return`<div class="slot x${e}">${SV[c?'k':'p']}<div class="tag">${c?'Kaptein':'Ledig plass'}</div></div>`;const p=M.get(i);
+return`<div class="slot${e}${c?' c':''}">${SV[c?'k':kind(p)]}<div class="tag">${esc(short(p))}<span class="num">${cfg.out.includes(i)?'Trukket':f1(p.pr)+' mill.'}</span></div>${k?`<div class="b">${i===NOC?'':`<button data-c="${i}" class="${c?'on':''}" aria-label="Gjør ${esc(p.n)} til kaptein" aria-pressed="${c}">K</button>`}<button data-r="${i}" aria-label="Fjern ${esc(p.n)}">✕</button></div>`:''}</div>`}).join('')}
+function rList(){const q=norm($('q').value),s=$('so').value,fi=$('fi').value,left=BUD-cost(draft.p),k=openDay();
+let a=P.filter(p=>(!q||(p.k+' '+norm(p.n)+' '+p.f.toLowerCase()).includes(q))&&(fi!=='nor'||p.f==='NOR')&&(fi!=='aff'||p.pr<=left||draft.p.includes(p.id)));
+const key={pr:p=>-p.pr*1e4-p.r-p.b,pa:p=>p.pr*1e4-p.r-p.b,pt:p=>-tot(p.id)*1e4-p.pr,r:p=>-p.r,b:p=>-p.b}[s];a.sort((x,y)=>key(x)-key(y));
+const has=Object.keys(results).length,top=$('list').scrollTop;
+$('list').innerHTML=a.map(p=>{const inn=draft.p.includes(p.id),out=cfg.out.includes(p.id);return`<li class="${inn?'in':''}">${SV[kind(p)]}<div><b>${esc(p.n)}</b><span class="small soft num">${p.f} · H ${p.r} · L ${p.b}${out?' · Trukket':''}${has?` · ${pn(tot(p.id))} poeng`:''}</span></div><div class="pr num">${f1(p.pr)}</div><button data-t="${p.id}" ${!k||(!inn&&(draft.p.length>=N||out))?'disabled':''} aria-label="${inn?'Fjern':'Kjøp'} ${esc(p.n)}">${inn?'−':'+'}</button></li>`}).join('')||'<li style="display:block">Ingen spillere passer søket.</li>';$('list').scrollTop=top}
+function rnd(){for(let t=0;t<4000;t++){const s=[...P].filter(p=>!cfg.out.includes(p.id)).sort(()=>Math.random()-.5).slice(0,N).map(p=>p.id),c=cost(s);if(c<=BUD&&c>=BUD-4&&!problems({p:s}).length)return s}return sug.slice()}
+function rLag(){const k=openDay(),left=BUD-cost(draft.p),pv=prevL();
+$('lagp').textContent=!k?'Alle fristene er ute. Laget er låst.':isSug?'Her er et forslag. Bytt ut hvem du vil, og lagre før fristen. Carlsen kan ikke være kaptein.':`Gjelder fra ${DAYS[k].d} (${DAYS[k].l.toLowerCase()}). ${dirty?'Du har endringer som ikke er lagret.':''}`;
+$('m1').textContent=f1(left).replace('-','−');$('m1').className=left<0?'bad':'';$('m2').textContent=`${draft.p.length} av ${N}`;
+if(!k||free(k,pv)){$('m3').textContent='Fritt';$('m3l').textContent='antall bytter'}else{const n=swaps(draft,pv),x=Math.max(0,n-FREE);$('m3').textContent=`${n} av ${FREE}`;$('m3l').textContent=x?`gratis bytter, −${x*COST} poeng`:'gratis bytter brukt'}
+const tu=tripUsed();$('trip').checked=draft.x&&!tu;$('trip').disabled=!k||tu;$('tripl').textContent=tu?'er allerede brukt.':'gir tredoble poeng, bare én dag.';
+$('names').hidden=!uid;$('save').textContent=uid?'Lagre laget':user?'Bekreft e-posten for å lagre':'Lag konto og lagre laget';
+for(const i of ['save','rnd','clr'])$(i).disabled=!k;$('undo').disabled=!hist.length||!k;
+rBoard();rList();
+const b=uid&&teams[uid]&&started(1)?brk(uid):null;$('mine').innerHTML=b?`<h2>${pn(b.sum)} poeng så langt</h2><div class="brk">${brkH(b)}</div>`:''}
+async function save(){const k=openDay();if(!k)return;const say=s=>$('msg').textContent=s,er=problems(draft);if(draft.p.some(i=>cfg.out.includes(i)))er.push('Laget har en spiller som har trukket seg.');if(er.length){say(er.join(' '));return}
+if(!uid){keep();location.hash='#konto';return}
+const n=$('tn').value.trim(),m=$('mn').value.trim(),l=$('lg').value.trim();if(!n||!m){say(!n?'Gi laget et navn.':'Skriv navnet ditt.');return}
+const lu={p:draft.p.slice(),c:draft.c,x:!!draft.x&&!tripUsed()};$('save').disabled=true;say('Lagrer …');
+try{const b=F.writeBatch(F.db);b.set(F.doc(F.db,'days',String(k),'lineups',uid),{...lu,at:F.serverTimestamp()});b.set(F.doc(F.db,'profiles',uid),{n,m,l,at:F.serverTimestamp()});await b.commit();
+own={n,m,l,d:{...(own?.d||{}),[k]:lu}};teams[uid]=own;dirty=false;LS.del('draft');rAll();say(`Laget er lagret. Du kan endre det fram til ${DAYS[k].d} kl. 12.00.`)}
+catch(e){say(e.code==='permission-denied'?'Laget ble ikke lagret. Fristen kan være ute, eller e-posten er ikke bekreftet.':'Laget ble ikke lagret. Sjekk nettforbindelsen og prøv igjen.')}$('save').disabled=!openDay()}
+
+/* Liga */
+let syncAt=0,syncing=false;
+async function sync(force){if(!uid||syncing||(!force&&Date.now()-syncAt<6e4))return;syncing=true;const me=uid;
+try{const c=LS.get('prof',{at:0,t:{}}),q=F.query(F.collection(F.db,'profiles'),F.where('at','>',F.Timestamp.fromMillis(Math.max(0,c.at-3e3))),F.orderBy('at'));
+(await F.getDocs(q)).forEach(s=>{const d=s.data();c.at=Math.max(c.at,d.at?.toMillis?.()||0);if(d.del)delete c.t[s.id];else c.t[s.id]={n:String(d.n),m:String(d.m),l:String(d.l||'')}});LS.set('prof',c);
+const t={};for(const i in c.t)t[i]={...c.t[i],d:{}};
+for(const k of D5){if(!started(k))break;let l=LS.get('day'+k,null);if(!l){l={};(await F.getDocs(F.collection(F.db,'days',String(k),'lineups'))).forEach(s=>{const d=s.data();l[s.id]={p:d.p,c:d.c,x:d.x}});LS.set('day'+k,l)}for(const i in l)if(t[i])t[i].d[k]=l[i]}
+if(me===uid){if(own)t[uid]=own;teams=t;ready=true;loadErr='';syncAt=Date.now()}}catch(e){loadErr='Tabellen kunne ikke oppdateres. Sjekk nettforbindelsen og prøv igjen.'}
+syncing=false;rLag();rTab();if(isAdm)rAl()}
+function liveText(){const k=[...D5].reverse().find(started);if(!k)return'Resultatene hentes fra Lichess når første runde starter 26. desember kl. 12.00.';if(liveInfo.err)return liveInfo.err+' Viser siste kjente resultater.';if(!liveInfo.at)return'Henter resultater fra Lichess …';
+return(liveInfo.on.length?`Runde ${liveInfo.on.join(', ')} spilles nå. `:'')+'Oppdatert kl. '+new Date(liveInfo.at).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})+' fra Lichess.'}
+function rTab(){$('live').textContent=liveText();$('terr').textContent=loadErr;const op=new Set([...document.querySelectorAll('.row[open]')].map(e=>e.dataset.id)),ls=[...new Set(Object.values(teams).map(t=>String(t.l||'').trim()).filter(Boolean))].sort(),cur=$('lf').value;
+$('lf').innerHTML='<option value="">Hovedligaen, alle deltakere</option>'+ls.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('');$('lf').value=ls.includes(cur)?cur:'';const f=$('lf').value;
+const last=[...D5].reverse().find(k=>started(k)&&hasData(k))||0;
+const a=Object.keys(teams).filter(i=>!f||String(teams[i].l||'').trim()===f).map(i=>{const b=brk(i);return{i,t:teams[i],b,l:b.days.find(d=>d.k===last)?.pts||0}}).sort((x,y)=>y.b.sum-x.b.sum||String(x.t.n).localeCompare(String(y.t.n),'nb'));
+if(!a.length){$('tab').innerHTML=`<div class="empty">${SV.k}<div><h3>${!uid?'Logg inn for å se ligaen':ready?'Ingen lag er påmeldt ennå':'Henter lagene …'}</h3><p>${!uid?'Alle som lager konto og bekrefter e-posten, blir automatisk med i hovedligaen. <a href="#konto" style="color:#fff">Lag konto eller logg inn</a>':'Lagre laget ditt, så er du først på lista.'}</p></div></div>`;return}
+let rk=0,pv=null;$('tab').innerHTML=`<p class="small soft" style="margin-bottom:8px">${a.length} ${a.length===1?'deltaker':'deltakere'}</p><div class="head"><span></span><span>Lag</span><span>${last?DAYS[last].d:'Dag'}</span><span>Totalt</span></div>`+a.map((x,j)=>{if(x.b.sum!==pv){rk=j+1;pv=x.b.sum}
+return`<details class="row${x.i===uid?' me':''}" data-id="${esc(x.i)}" ${op.has(x.i)?'open':''}><summary class="num"><span class="rk">${rk}</span><span><b>${esc(x.t.n)}</b><br><span class="small soft">${esc(x.t.m)}${x.t.l?' · '+esc(x.t.l):''}</span></span><span class="d">${pn(x.l)}</span><span class="t">${pn(x.b.sum)}</span></summary><div class="brk">${started(1)?brkH(x.b):'<p class="soft">Laget blir synlig når første frist er ute, 26. desember kl. 12.00.</p>'}</div></details>`}).join('')}
+
+/* Konto */
+let mode='ny';const ERR={'auth/email-already-in-use':'Det finnes allerede en konto med denne e-posten. Logg inn i stedet.','auth/invalid-email':'E-postadressen er ikke gyldig.','auth/weak-password':'Velg et lengre passord.','auth/invalid-credential':'Feil e-post eller passord.','auth/wrong-password':'Feil passord.','auth/user-not-found':'Feil e-post eller passord.','auth/too-many-requests':'For mange forsøk. Vent litt og prøv igjen.','auth/network-request-failed':'Ingen nettforbindelse. Prøv igjen.','auth/operation-not-allowed':'Innlogging med e-post er ikke slått på i Firebase ennå.'};
+const kay=s=>$('kmsg').textContent=s,aerr=e=>kay(ERR[e.code]||'Noe gikk galt. Prøv igjen.');
+function rKonto(){$('k-off').hidden=!!F;$('k-ut').hidden=!F||!!user;$('k-ver').hidden=!user||!!uid;$('k-inn').hidden=!uid;
+$('ny').setAttribute('aria-pressed',mode==='ny');$('inn').setAttribute('aria-pressed',mode==='inn');$('kreg').hidden=mode!=='ny';$('kreg2').hidden=mode!=='ny';$('kglemt').hidden=mode==='ny';$('kgo').textContent=mode==='ny'?'Lag konto':'Logg inn';$('kpw').autocomplete=mode==='ny'?'new-password':'current-password';
+if(user){$('vmail').textContent=user.email;$('imail').textContent=user.email}$('navk').textContent=uid?'Konto':'Logg inn'}
+async function mailVer(){try{await F.sendEmailVerification(user,{url:location.href.split('#')[0]+'#konto'})}catch(e){if(e.code==='auth/unauthorized-continue-uri'||e.code==='auth/invalid-continue-uri')await F.sendEmailVerification(user);else throw e}}
+async function checkVer(quiet){if(!user||uid)return;try{await user.reload();if(user.emailVerified){await enter()}else if(!quiet)kay('E-posten er ikke bekreftet ennå. Åpne lenken i e-posten først.')}catch(e){if(!quiet)aerr(e)}}
+async function enter(){const u=user;await u.getIdToken(true);const id=u.uid,ref=F.doc(F.db,'profiles',id),s=await F.getDoc(ref);let p=s.exists()?s.data():null;
+if(!p||p.del){const r=LS.get('reg',{}),m=(u.displayName||r.m||'Spiller').slice(0,30);p={n:(r.n||m+'s lag').slice(0,30),m,l:''};await F.setDoc(ref,{...p,at:F.serverTimestamp()})}
+const d={};await Promise.all(D5.map(async k=>{const x=await F.getDoc(F.doc(F.db,'days',String(k),'lineups',id));if(x.exists()){const y=x.data();d[k]={p:y.p,c:y.c,x:y.x}}}));
+if(user!==u)return;own={n:p.n,m:p.m,l:p.l||'',d};uid=id;teams={[id]:own};
+const q=LS.get('draft',null);if(q&&!Object.keys(d).length&&clean(q.draft)){draft=clean(q.draft);isSug=false;dirty=true;$('tn').value=own.n;$('mn').value=own.m;$('lg').value=q.l||''}
+isAdm=await F.getDoc(F.doc(F.db,'admin','ping')).then(()=>true,()=>false);$('navadm').hidden=!isAdm;if(isAdm)adm.day=[...D5].reverse().find(started)||1;kay('');rAll();rKonto();page();sync(true)}
+function leave(){uid=null;own=null;isAdm=false;teams={};ready=false;syncAt=0;$('navadm').hidden=true;rAll();rKonto();page()}
+$('ny').onclick=()=>{mode='ny';kay('');rKonto()};$('inn').onclick=()=>{mode='inn';kay('');rKonto()};
+$('kform').onsubmit=async e=>{e.preventDefault();const em=$('kem').value.trim(),pw=$('kpw').value,n=$('ktn').value.trim(),m=$('kmn').value.trim();
+if(mode==='ny'&&(!n||!m)){kay(!n?'Gi laget et navn.':'Skriv navnet ditt.');return}if(!em||pw.length<(mode==='ny'?8:1)){kay(!em?'Skriv e-posten din.':'Passordet må ha minst 8 tegn.');return}
+$('kgo').disabled=true;kay('Et øyeblikk …');try{if(mode==='ny'){LS.set('reg',{n,m});const c=await F.createUserWithEmailAndPassword(F.auth,em,pw);user=c.user;await F.updateProfile(user,{displayName:m});await mailVer();kay('')}else{await F.signInWithEmailAndPassword(F.auth,em,pw);kay('')}$('kpw').value=''}catch(x){aerr(x)}$('kgo').disabled=false;rKonto()};
+$('kglemt').onclick=async()=>{const em=$('kem').value.trim();if(!em){kay('Skriv e-posten din først.');return}try{await F.sendPasswordResetEmail(F.auth,em);kay('Hvis adressen har en konto, får du en e-post for å velge nytt passord.')}catch(e){e.code==='auth/user-not-found'?kay('Hvis adressen har en konto, får du en e-post for å velge nytt passord.'):aerr(e)}};
+$('vok').onclick=()=>checkVer();$('vny').onclick=async()=>{try{await mailVer();kay('Vi har sendt en ny e-post.')}catch(e){aerr(e)}};
+$('vut').onclick=$('iut').onclick=async()=>{dirty=false;for(const k of ['prof','draft','reg'])LS.del(k);await F.signOut(F.auth)};
+$('slett').onclick=()=>{$('slettb').hidden=!$('slettb').hidden};
+$('slettj').onclick=async()=>{const id=uid;try{await F.reauthenticateWithCredential(user,F.EmailAuthProvider.credential(user.email,$('slpw').value));for(const k of D5)if(!started(k))await F.deleteDoc(F.doc(F.db,'days',String(k),'lineups',id));await F.setDoc(F.doc(F.db,'profiles',id),{n:'Slettet',m:'Slettet',l:'',del:true,at:F.serverTimestamp()});for(const k of ['prof','draft','reg'])LS.del(k);await F.deleteUser(user);$('slpw').value='';$('slettb').hidden=true;kay('Kontoen er slettet.')}catch(e){aerr(e)}};
+
+/* Installer */
+let inst=null;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('ibtn').hidden=false;$('itxt').textContent='Legg spillet på hjemskjermen, så åpner det som en vanlig app.'});
+addEventListener('appinstalled',()=>{$('app').hidden=true});$('app').hidden=!!app;
+$('itxt').textContent=ios?'Åpne siden i Safari, trykk på Del-knappen og velg «Legg til på Hjem-skjerm».':'Åpne menyen i Chrome og velg «Legg til på startsiden» eller «Installer app».';
+$('ibtn').onclick=async()=>{if(!inst)return;inst.prompt();await inst.userChoice;inst=null;$('ibtn').hidden=true};
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* Arrangør */
+function loadAdm(){const r=results[adm.day]||{};adm.cum={...(r.cum||{})};adm.rank={...(r.rank||{})};adm.fin=!!r.fin;adm.dirty=false}
+function rAdm(){if(!isAdm)return;const k=adm.day;$('ad').value=k;$('fin').checked=adm.fin;$('fin').disabled=k!==3&&k!==5;if(document.activeElement!==$('src'))$('src').value=cfg.src||C.lichess||'';
+$('atb').innerHTML=P.map(p=>`<tr><td>${esc(p.n)}</td><td><input id="c-${p.id}" data-cum="${p.id}" inputmode="decimal" autocomplete="off" aria-label="Poeng ${esc(p.n)}" placeholder="${started(k)&&hasData(k)?pn(cumAt(p.id,k)):''}" value="${adm.cum[p.id]!=null?pn(adm.cum[p.id]):''}"></td><td><input id="k-${p.id}" data-rank="${p.id}" inputmode="numeric" autocomplete="off" aria-label="Plass ${esc(p.n)}" value="${adm.rank[p.id]??''}"></td><td><input type="checkbox" id="o-${p.id}" data-out="${p.id}" aria-label="${esc(p.n)} har trukket seg" ${cfg.out.includes(p.id)?'checked':''}></td></tr>`).join('');rAl()}
+function rAl(){$('alist').innerHTML=Object.keys(teams).map(i=>`<div class="day" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span>${esc(teams[i].n)}<br><span class="small soft">${esc(teams[i].m)}</span></span><button data-del="${esc(i)}">Fjern</button></div>`).join('')||'<p class="soft">Ingen lag ennå.</p>'}
+const say=(i,s)=>$(i).textContent=s,fail=()=>'Det gikk ikke å lagre. Prøv igjen.',saveCfg=c=>F.setDoc(F.doc(F.db,'config','main'),{out:c.out,src:c.src||''});
+function parse(){const tx=$('paste').value.replace(/(\d)\s?½/g,'$1,5').replace(/½/g,'0,5'),found=[];
+for(const ln of tx.split('\n')){const s=' '+norm(ln)+' ',p=P.find(p=>s.includes(' '+p.k+' '));if(!p)continue;const m=ln.match(/[A-Z]{3}\D+?(\d{4})\D+?(\d{1,2}(?:[.,]\d)?)(?=\s|$)/),r=ln.match(/^\s*(\d{1,3})\b/);if(!m)continue;const v=parseFloat(m[2].replace(',','.'));if(v>DAYS[adm.day].mx)continue;adm.cum[p.id]=v;if(r)adm.rank[p.id]=+r[1];found.push(p.id)}
+if(found.length)adm.dirty=true;rAdm();const miss=P.length-found.length;say('amsg',found.length?`Leste ${found.length} spillere.${miss?` ${miss} ble ikke funnet, sjekk lista.`:''} Se over tallene og lagre.`:'Fant ingen spillere. Kopier hele tabellen med navn, land, rating og poeng.')}
+$('ad').innerHTML=D5.map(k=>`<option value="${k}">${DAYS[k].d} ${DAYS[k].l}</option>`).join('');
+$('ad').onchange=e=>{adm.day=+e.target.value;loadAdm();rAdm();say('amsg','')};$('parse').onclick=parse;$('fin').onchange=e=>{adm.fin=e.target.checked;adm.dirty=true};
+$('atb').onchange=async e=>{const t=e.target,d=t.dataset;if(d.cum||d.rank){const v=parseFloat(t.value.replace(',','.')),o=d.cum?adm.cum:adm.rank,i=d.cum||d.rank;if(isNaN(v))delete o[i];else o[i]=v;adm.dirty=true}
+if(d.out){const c={...cfg,out:t.checked?[...new Set([...cfg.out,d.out])]:cfg.out.filter(i=>i!==d.out)};try{await saveCfg(c);cfg=c;rLag()}catch(x){t.checked=!t.checked;say('amsg',fail())}}};
+$('asave').onclick=async()=>{const k=adm.day;if(!started(k)){say('amsg','Denne spilledagen har ikke startet.');return}const bad=P.find(p=>adm.cum[p.id]!=null&&(adm.cum[p.id]>DAYS[k].mx||adm.cum[p.id]<0||adm.cum[p.id]*2%1));if(bad){say('amsg',`Sjekk poengene til ${bad.n}. De må være mellom 0 og ${DAYS[k].mx}.`);return}
+const d={cum:adm.cum,rank:adm.rank,fin:adm.fin&&(k===3||k===5)};try{await F.setDoc(F.doc(F.db,'results','d'+k),d);results[k]=d;adm.dirty=false;rAll();say('amsg','Resultatene er lagret, og tabellen er oppdatert.')}catch(e){say('amsg',fail())}};
+$('srcs').onclick=async()=>{const c={...cfg,src:$('src').value.trim()};try{await saveCfg(c);cfg=c;tours=null;say('smsg','Lenken er lagret.');poll(true)}catch(e){say('smsg',fail())}};
+$('srct').onclick=async()=>{const old=cfg;say('smsg','Tester …');try{cfg={...cfg,src:$('src').value.trim()};const ids=srcIds();if(!ids.length)throw Error('Fant ingen rundelenke. Lim inn adressen til en runde på Lichess.');const j=await lj('-/-/'+ids[0]),gs=parseGames(j),all=(j.group?.tours||[]).filter(t=>kindOf(t.name)),kj=new Set(gs.flatMap(g=>g.p).filter(Boolean));
+say('smsg',`Kontakt med Lichess. ${j.tour?.name||'Sendingen'}, ${j.round?.name||'runde'}: ${gs.length} partier, ${gs.filter(g=>PT[g.s]).length} ferdige, ${kj.size} av ${P.length} spillere kjent igjen. ${all.length?'Sendinger som brukes: '+all.map(t=>t.name).join('; ')+'.':kindOf(j.tour?.name)?'Bare denne sendingen brukes.':'Dette er ikke åpen klasse i hurtig eller lyn, så den gir ikke poeng.'}`)}catch(e){say('smsg',e.message==='Failed to fetch'?'Får ikke kontakt med Lichess.':e.message)}cfg=old};
+$('alist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Sikker? Fjern';return}const i=b.dataset.del;try{await F.setDoc(F.doc(F.db,'profiles',i),{n:'Slettet',m:'Slettet',l:'',del:true,at:F.serverTimestamp()});delete teams[i];rTab();rAl()}catch(x){say('amsg',fail())}};
+
+/* Hendelser */
+$('board').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.c?edit(()=>draft.c=b.dataset.c):edit(()=>draft.p=draft.p.filter(i=>i!==b.dataset.r))};
+$('list').onclick=e=>{const i=e.target.closest('button')?.dataset.t;if(i){edit(()=>{draft.p=draft.p.includes(i)?draft.p.filter(x=>x!==i):[...draft.p,i]});document.querySelector(`[data-t="${i}"]`)?.focus({preventScroll:true})}};
+$('q').oninput=$('so').onchange=$('fi').onchange=rList;
+$('rnd').onclick=()=>edit(()=>{draft.p=rnd();draft.c=null});$('clr').onclick=()=>edit(()=>{draft.p=[];draft.c=null});
+$('undo').onclick=()=>{if(hist.length){draft=JSON.parse(hist.pop());dirty=true;keep();rLag()}};
+$('trip').onchange=e=>{const v=e.target.checked;edit(()=>draft.x=v)};for(const i of ['tn','mn','lg'])$(i).oninput=()=>{dirty=true;keep()};
+$('save').onclick=save;$('lf').onchange=rTab;$('opp').onclick=()=>{sync(true);poll(true)};
+const TABS=['lag','tabell','regler','konto','personvern','admin'];
+function page(){let h=location.hash.slice(1);if(!TABS.includes(h)||(h==='admin'&&!isAdm))h='lag';for(const s of TABS)$('p-'+s).hidden=s!==h;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(h==='tabell')sync()}
+addEventListener('hashchange',()=>{page();scrollTo(0,0)});
+document.querySelectorAll('nav [data-i]').forEach(e=>e.innerHTML=SV[e.dataset.i]);
+$('prog').innerHTML=D5.map(k=>`<div class="day"><b>${DAYS[k].d}</b><div><b>${DAYS[k].l}</b><br><span class="soft">${DAYS[k].s}</span></div></div>`).join('');
+document.querySelectorAll('.kontakt').forEach(e=>e.textContent=C.kontakt||'arrangøren');
+let lastOpen=-1;
+function tick(){const k=openDay();if(k!==lastOpen){const f=lastOpen!==-1;lastOpen=k;rAll();if(f){dirty=dirty&&!!k;setTimeout(()=>{sync(true);poll()},4e3)}}if(!k){$('clockl').textContent='VM';$('clock').textContent='Alle frister er ute';return}let s=Math.floor((dl(k)-Date.now())/1e3);const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);$('clockl').textContent=`Neste frist: ${DAYS[k].d} kl. 12.00`;$('clock').textContent=(d?`${d} d `:'')+`${h} t ${m} min`+(d?'':` ${s%60} s`)}
+function rAll(){loadMine();rLag();rTab();if(isAdm&&!adm.dirty){loadAdm();rAdm()}}
+{const q=LS.get('draft',null);if(q&&clean(q.draft)){draft=clean(q.draft);isSug=false;$('tn').value=q.n||'';$('mn').value=q.m||'';$('lg').value=q.l||''}}
+page();tick();setInterval(tick,1000);rKonto();poll();setInterval(poll,6e4);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();checkVer(true);if(!$('p-tabell').hidden)sync()}});
+
+/* Firebase */
+if(C.firebase?.apiKey&&!/LIM/.test(C.firebase.apiKey)){const V='https://www.gstatic.com/firebasejs/10.14.1/';
+try{const [a,b,c]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(V+f)));const ap=a.initializeApp(C.firebase);F={...b,...c,auth:b.getAuth(ap),db:c.getFirestore(ap)};F.auth.languageCode='no';rKonto();
+F.onSnapshot(F.collection(F.db,'results'),s=>{results={};s.forEach(d=>{const k=+d.id.slice(1);if(DAYS[k])results[k]=d.data()});rAll()},()=>{});
+F.onSnapshot(F.doc(F.db,'config','main'),s=>{const d=s.exists()?s.data():{},o=cfg.src;cfg={out:Array.isArray(d.out)?d.out:[],src:d.src||''};if(o!==cfg.src){tours=null;poll()}rAll()},()=>{});
+F.onAuthStateChanged(F.auth,async u=>{user=u;if(!u){leave();return}rKonto();if(u.emailVerified)try{await enter()}catch(e){kay('Fikk ikke hentet laget ditt. Sjekk nettforbindelsen og last siden på nytt.')}else{rLag()}})}
+catch(e){$('k-off').hidden=false;$('k-off').textContent='Får ikke kontakt med innloggingen. Sjekk nettforbindelsen og last siden på nytt.'}}
