@@ -27,14 +27,14 @@ I Firebase: **Authentication > Settings > Authorized domains > Add domain**. Leg
 
 ## 5. Test før du deler lenka
 1. Lag konto med e-posten du skreiv i `firestore.rules`. Stadfest e-posten, og sjekk søppelposten om han ikkje kjem.
-2. Du skal no sjå fana **Arrangør**. Trykk **Test** der. Du skal få opp «Kontakt med Lichess» og ei liste over sendingane.
+2. Du skal no sjå fana **Arrangør**. Trykk **Test** der. Du skal få opp «Kontakt med Lichess» og ei liste over sendingane. Test på nytt om morgonen 26. og 29. desember, i tilfelle nokre sendingar blir lagde ut seint.
 3. Sjå om lista har både hurtig og lyn, og alle borda. Manglar noko, lim inn lenka til ein runde i den sendinga på ei ny linje og lagre.
 4. Lagre eit lag. Lag gjerne ein konto til og sjå at begge står i hovudligaen.
 
 ## Under VM
-- Poenga blir henta frå Lichess om lag kvart minutt medan appen er open.
-- Kvar kveld: samanlikn med Chess-Results. Manglar ein spelar poeng, til dømes etter walkover eller friomgang, skriv du rett sum under **Arrangør**.
-- **28. og 30. desember**, når alt er avgjort: vel dagen, lim inn sluttstillinga frå Chess-Results, huk av «Sluttstilling» og lagre. Då blir plasseringsbonusen lagd til. Rett plassane for hand om sluttspelet endra dei.
+- Poeng og plasseringsbonus kjem av seg sjølv frå Lichess medan appen er open.
+- Sjå innom **Arrangør** kvar kveld. Står det «Mangler parti på Lichess», samanlikn med Chess-Results og skriv inn rett sum om spelaren har fått poeng, til dømes ved friplass.
+- Der står det òg om bonusen er delt ut, eller kva appen ventar på. Blir plasseringane feil, skriv du dei inn sjølv og hukar av «Bruk mine plasseringer».
 - Trekkjer nokon seg, hukar du av «Trukket».
 
 ## Installere på telefonen

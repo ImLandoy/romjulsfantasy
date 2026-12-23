@@ -134,7 +134,7 @@ section{padding-block:28px 56px}
 <div class="garl" aria-hidden="true"></div><div class="board" id="board"></div>
 <div class="acts"><button id="rnd">Tilfeldig lag</button><button id="undo">Angre</button><button id="clr">Tøm laget</button></div>
 <div class="chip"><input type="checkbox" id="trip"><label for="trip">Trippelkaptein <span class="soft" style="font-weight:400" id="tripl"></span></label></div>
-<div class="fields" id="names" hidden><div><label for="tn">Lagnavn</label><input id="tn" maxlength="30" placeholder="F.eks. Tårn og Glede"></div><div><label for="mn">Ditt navn</label><input id="mn" maxlength="30"></div><div><label for="lg">Miniliga (valgfritt)</label><input id="lg" maxlength="24" placeholder="F.eks. Familien"></div></div>
+<div class="fields" id="names" hidden><div><label for="tn">Lagnavn</label><input id="tn" maxlength="30" placeholder="F.eks. Tårn og Glede"></div><div><label for="mn">Ditt navn</label><input id="mn" maxlength="30"></div></div>
 <button class="go" id="save" style="margin-top:16px">Lagre laget</button>
 <p id="msg" role="status"></p>
 <div id="mine" style="margin-top:28px"></div>
@@ -155,7 +155,7 @@ section{padding-block:28px 56px}
 .empty{background:var(--red);color:#fff;border-radius:8px;padding:32px 24px;margin-top:16px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}.empty svg{height:120px}.empty div{flex:1 1 240px}
 @media(max-width:480px){.brk{padding-left:4px}.row summary,.head{grid-template-columns:32px minmax(0,1fr) 56px 60px}}
 </style>
-<section id="p-tabell" class="w" hidden><h2>Ligaen</h2><p id="live" class="soft" style="margin-top:6px"></p><p id="terr" class="bad" role="status"></p><div class="filt" style="grid-template-columns:minmax(0,340px) auto;justify-content:start"><select id="lf" aria-label="Velg miniliga" style="grid-column:auto"></select><button id="opp">Oppdater</button></div><div id="tab"></div></section>
+<section id="p-tabell" class="w" hidden><h2>Ligaen</h2><p id="live" class="soft" style="margin-top:6px"></p><p id="terr" class="bad" role="status"></p><div class="acts" style="margin:12px 0"><button id="opp">Oppdater</button></div><div id="tab"></div></section>
 
 <style>
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px 48px;margin-top:20px}
@@ -165,7 +165,7 @@ section{padding-block:28px 56px}
 </style>
 <section id="p-regler" class="w" hidden><h2>Slik spiller du</h2><div class="rules">
 <div><h3>Laget</h3><ul><li>Velg 7 spillere fra åpen klasse: 6 spillere og 1 kaptein.</li><li>Du har 70 mill. å bruke. Prisen følger snittet av hurtig- og lynrating.</li><li>Maks 3 spillere fra samme land. Spillere under FIDE-flagg regnes som ett land.</li><li>Kapteinen får doble poeng.</li><li>Magnus Carlsen kan være på laget, men ikke være kaptein.</li><li>Trippelkaptein gir tredoble poeng én spilledag. Du kan bruke det én gang.</li></ul></div>
-<div><h3>Bytter og frister</h3><ul><li>Laget låses kl. 12.00 norsk tid hver spilledag, når første runde starter.</li><li>Du har 2 gratis bytter før hver dag. Hvert ekstra bytte koster 8 poeng.</li><li>Før lynsjakken starter 29. desember er alle bytter gratis.</li><li>Kapteinen kan du bytte fritt før hver frist.</li><li>Gjør du ingenting, spiller laget videre som det er.</li><li>Andres lag blir synlige når fristen er ute.</li><li>Alle som bekrefter e-posten, er med i hovedligaen. Skriv samme miniliganavn som vennene dine for å få en egen tabell.</li></ul></div>
+<div><h3>Bytter og frister</h3><ul><li>Laget låses kl. 12.00 norsk tid hver spilledag, når første runde starter.</li><li>Du har 2 gratis bytter før hver dag. Hvert ekstra bytte koster 8 poeng.</li><li>Før lynsjakken starter 29. desember er alle bytter gratis.</li><li>Kapteinen kan du bytte fritt før hver frist.</li><li>Gjør du ingenting, spiller laget videre som det er.</li><li>Andres lag blir synlige når fristen er ute.</li><li>Alle som bekrefter e-posten, er med i hovedligaen.</li></ul></div>
 <div><h3>Poeng</h3><div class="pts"><span></span><b>Hurtig</b><b>Lyn</b><span>Seier</span><b>6</b><b>4</b><span>Remis</span><b>3</b><b>2</b><span>Tap</span><b>0</b><b>0</b><span>Verdensmester</span><b>+30</b><b>+30</b><span>2. plass</span><b>+22</b><b>+22</b><span>3. plass</span><b>+16</b><b>+16</b><span>4.–10. plass</span><b>+8</b><b>+8</b><span>11.–25. plass</span><b>+4</b><b>+4</b></div><p class="small soft" style="margin-top:8px">Resultatene kommer direkte fra Lichess. Plasseringsbonusen legges til når turneringen er ferdig. Partier i omspill og sluttspill gir ikke egne poeng, men avgjør plasseringen.</p></div>
 <div><h3>Program, norsk tid</h3><div id="prog"></div><p class="small soft" style="margin-top:8px">NRK1 og NRK TV sender fra kl. 11.45 hver dag.</p></div>
 </div></section>
@@ -194,8 +194,8 @@ section{padding-block:28px 56px}
 <div class="box" id="app"><h3>Få appen på telefonen</h3><p style="margin-top:6px">Legg spillet på hjemskjermen, så åpner det som en vanlig app.</p><button id="ibtn">Last ned appen</button></div>
 </div></section>
 <section id="p-personvern" class="w" hidden><div class="txt"><h2>Personvern</h2>
-<h3>Hva vi lagrer</h3><p>E-postadressen din, lagnavnet, navnet du oppgir, eventuell miniliga og lagene du setter opp. Passordet håndteres av Google Firebase, og arrangøren kan ikke se det.</p>
-<h3>Hva vi bruker det til</h3><p>E-posten brukes til innlogging, bekreftelse og nytt passord. Lagnavn, navn, miniliga og lag vises for andre innloggede deltakere. Laget ditt vises først når fristen er ute.</p>
+<h3>Hva vi lagrer</h3><p>E-postadressen din, lagnavnet, navnet du oppgir og lagene du setter opp. Passordet håndteres av Google Firebase, og arrangøren kan ikke se det.</p>
+<h3>Hva vi bruker det til</h3><p>E-posten brukes til innlogging, bekreftelse og nytt passord. Lagnavn, navn og lag vises for andre innloggede deltakere. Laget ditt vises først når fristen er ute.</p>
 <h3>Hvem som behandler det</h3><p>Innlogging og lagring skjer hos Google Firebase. Siden ligger på GitHub Pages, skrifttypen hentes fra Google Fonts, og resultatene hentes fra Lichess. Disse tjenestene ser IP-adressen din når appen er i bruk.</p>
 <h3>Slette kontoen</h3><p>Du kan slette kontoen selv på kontosiden. Da fjernes navn, lagnavn og e-post. Lag fra dager som allerede er låst, blir liggende uten navn. Vil du ha dem fjernet også, eller har du spørsmål, kontakt <span class="kontakt"></span>.</p></div></section>
 <style>
@@ -204,9 +204,9 @@ section{padding-block:28px 56px}
 </style>
 <section id="p-admin" class="w" hidden><h2>Arrangør</h2><div class="adm"><div>
 <h3>Direkte resultater</h3><label for="src">Lenke til en runde på Lichess</label><textarea id="src" rows="3"></textarea><p class="small soft">Appen finner selv de andre bordene i samme sending. Legg inn flere lenker, én per linje, hvis noe mangler.</p><div class="acts"><button id="srct">Test</button><button class="go" id="srcs">Lagre lenken</button></div><p id="smsg" role="status" style="margin-top:10px;font-weight:600"></p>
-<h3 style="margin-top:32px">Rett resultater</h3><label for="ad">Spilledag</label><select id="ad"></select>
+<h3 style="margin-top:32px">Rett resultater</h3><p class="small soft">Poeng og plasseringsbonus kommer av seg selv. Bruk dette bare hvis noe er feil.</p><label for="ad">Spilledag</label><select id="ad"></select><p id="autop" style="margin-top:12px;font-weight:600"></p><p id="mangl" class="small" style="margin-top:6px"></p>
 <label for="paste">Lim inn stillingen fra Chess-Results</label><textarea id="paste" rows="5" placeholder="Kopier hele tabellen «Ranking after Round …»"></textarea><div class="acts"><button id="parse">Les tabellen</button></div>
-<div class="chip"><input type="checkbox" id="fin"><label for="fin">Sluttstilling: gi plasseringsbonus</label></div>
+<div class="chip"><input type="checkbox" id="fin"><label for="fin">Bruk mine plasseringer i stedet for de automatiske</label></div>
 <div class="acts"><button class="go" id="asave">Lagre resultatene</button></div><p id="amsg" role="status" style="margin-top:10px;font-weight:600"></p>
 <h3 style="margin-top:32px">Deltakere</h3><div id="alist"></div></div>
 <div><h3>Poeng totalt i turneringen</h3><p class="small soft">Tomme felt bruker Lichess, vist i grått. Det du skriver, overstyrer summen etter dagens siste runde.</p><table id="at"><thead><tr><th>Spiller</th><th>Poeng</th><th>Plass</th><th>Trukket</th></tr></thead><tbody id="atb"></tbody></table></div>
