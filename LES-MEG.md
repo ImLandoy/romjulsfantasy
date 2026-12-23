@@ -33,9 +33,9 @@ I Firebase: **Authentication > Settings > Authorized domains > Add domain**. Leg
 
 ## Under VM
 - Poeng og plasseringsbonus kjem av seg sjølv frå Lichess medan appen er open.
-- Sjå innom **Arrangør** kvar kveld. Står det «Mangler parti på Lichess», samanlikn med Chess-Results og skriv inn rett sum om spelaren har fått poeng, til dømes ved friplass.
-- Der står det òg om bonusen er delt ut, eller kva appen ventar på. Blir plasseringane feil, skriv du dei inn sjølv og hukar av «Bruk mine plasseringer».
-- Trekkjer nokon seg, hukar du av «Trukket».
+- Sjå innom **Arrangør** kvar kveld. Står det «Manglar parti på Lichess», samanlikn med Chess-Results og skriv inn rett sum om spelaren har fått poeng, til dømes ved friplass.
+- Der står det òg om bonusen er delt ut, eller kva appen ventar på. Blir plasseringane feil, skriv du dei inn sjølv og hukar av «Bruk plasseringane mine».
+- Trekkjer nokon seg, hukar du av «Trekt».
 
 ## Installere på telefonen
 Opne lenka på telefonen og trykk **Last ned appen** øvst på sida. På iPhone viser appen kva du skal trykkje på. Opnar du lenka inne i Messenger eller Instagram, må du kopiere ho over i Safari eller Chrome.
