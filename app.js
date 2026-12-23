@@ -167,7 +167,7 @@ const kjend=LS.get('sending3',{});
 async function groupOf(id){const j=await lj('-/-/'+id),t=j.tour,o=new Map();if(!t?.id)return{j,tours:[]};const full=await lj(t.id),g=[full.group,j.group].find(g=>Array.isArray(g?.tours))?.tours||[],eg={...t,...(full.tour||{})};
 o.set(t.id,les(eg,g.find(e=>e.id===t.id)?.name));
 for(const e of g){if(!e?.id||o.has(e.id))continue;if(kjend[e.id]){o.set(e.id,kjend[e.id]);continue}if(/women|kvinn/i.test(e.name)){o.set(e.id,{id:e.id,name:e.name,k:'',ko:false});continue}
-let v=les(e);try{await pause(120);v=les((await lj(e.id)).tour||e,e.name)}catch(x){}if(v.k)kjend[e.id]=v;o.set(e.id,v)}
+let v=les(e);try{await pause(120);v=les({...e,...((await lj(e.id)).tour||{}),id:e.id},e.name)}catch(x){}if(v.k)kjend[e.id]=v;o.set(e.id,v)}
 LS.set('sending3',kjend);return{j,tours:[...o.values()]}}
 const useTours=l=>l.filter(t=>t.k);
 async function findTours(){const ids=srcIds();if(tours&&tourSrc===ids.join()&&Date.now()-tourAt<6e5)return tours;const o=new Map();for(const id of ids)for(const t of useTours((await groupOf(id)).tours))o.set(t.id,t);tours=[...o.values()];tourAt=Date.now();tourSrc=ids.join();return tours}
@@ -188,7 +188,7 @@ const tripUsed=()=>{const k=openDay();return D5.filter(j=>j<k).some(j=>own?.d?.[
 function loadMine(){if(dirty)return;const l=own&&raw(own,openDay()||5);if(l){draft=lay(l);isSug=false}
 for(const [i,f] of [['tn','n'],['mn','m']])if(own?.[f]!=null&&document.activeElement!==$(i))$(i).value=own[f]}
 const keep=()=>LS.set('draft',{draft,n:$('tn').value,m:$('mn').value});
-function edit(fn){hist.push(JSON.stringify(draft));if(hist.length>30)hist.shift();fn();draft.p=draft.s.filter(Boolean);draft.c=draft.s[3];dirty=true;isSug=false;$('msg').textContent='';keep();rLag()}
+function edit(fn){hist.push(JSON.stringify(draft));if(hist.length>30)hist.shift();fn();draft.p=draft.s.filter(Boolean);draft.c=draft.s[3];dirty=true;isSug=false;$('msg').textContent='';keep();rLag();rStart()}
 const short=p=>{const w=p.n.split(' ');return p.n.length<13?p.n:/^(Yu|Lu|Bu|Ma) |^R | [VM]$/.test(p.n)?p.n.replace(/^R /,''):p.n.startsWith('Jorden')?'Van Foreest':w[w.length-1]};
 const pcs=(t,x='')=>`<svg viewBox="-48 ${x?-186:-168} 96 ${x?192:174}" aria-hidden="true"><use href="#${t}"/>${x?`<use href="#${x}"/>`:''}</svg>`;
 let sel=null,fyr=null;
@@ -215,9 +215,10 @@ if(!uid){keep();location.hash='#konto';return}
 const n=$('tn').value.trim(),m=$('mn').value.trim(),l='';if(!n||!m){say(!n?'Gi laget eit namn.':'Skriv namnet ditt.');return}
 const lu={p:draft.s.slice(),c:draft.c,x:!!draft.x&&!tripUsed()};$('save').disabled=true;say('Lagrar …');
 try{const b=F.writeBatch(F.db);b.set(F.doc(F.db,'days',String(k),'lineups',uid),{...lu,at:F.serverTimestamp()});b.set(F.doc(F.db,'profiles',uid),{n,m,l,at:F.serverTimestamp()});await b.commit();
-own={n,m,l,d:{...(own?.d||{}),[k]:lu}};teams[uid]=own;dirty=false;LS.del('draft');rAll();say(`Laget er lagra. Du kan endre det fram til ${DAYS[k].d} kl. 12.00.`)}
+own={n,m,l,d:{...(own?.d||{}),[k]:lu}};teams[uid]=own;dirty=false;LS.del('draft');rAll();if(!$('msg').getClientRects().length||$('msg').getBoundingClientRect().top>innerHeight)merk('Laget er lagra!');say(`Laget er lagra. Du kan endre det fram til ${DAYS[k].d} kl. 12.00.`)}
 catch(e){say(e.code==='permission-denied'?'Laget vart ikkje lagra. Fristen kan vere ute, eller e-posten er ikkje stadfesta.':'Laget vart ikkje lagra. Sjekk nettsambandet og prøv igjen.')}$('save').disabled=!openDay()}
 
+let mt;function merk(t){let e=$('merk');if(!e){e=document.createElement('div');e.id='merk';e.setAttribute('role','status');e.style.cssText='position:fixed;z-index:9;left:50%;top:18px;transform:translateX(-50%);background:#1f7a55;color:#fff;font-weight:700;font-size:18px;padding:14px 22px;border-radius:14px;box-shadow:0 8px 24px #0006;white-space:nowrap';document.body.append(e)}e.textContent='✓ '+t;e.hidden=false;clearTimeout(mt);mt=setTimeout(()=>e.hidden=true,3500)}
 /* Liga */
 let syncAt=0,syncing=false;
 async function sync(force){if(!uid||syncing||(!force&&Date.now()-syncAt<6e4))return;syncing=true;const me=uid;
@@ -241,15 +242,16 @@ let mode='ny';const ERR={'auth/email-already-in-use':'Det finst alt ein konto me
 const kay=s=>$('kmsg').textContent=s,aerr=e=>kay(ERR[e.code]||'Noko gjekk gale. Prøv igjen.');
 function rKonto(){$('k-off').hidden=!!F;$('k-ut').hidden=!F||!!user;$('k-ver').hidden=!user||!!uid;$('k-inn').hidden=!uid;
 $('ny').setAttribute('aria-pressed',mode==='ny');$('inn').setAttribute('aria-pressed',mode==='inn');$('kreg').hidden=mode!=='ny';$('kreg2').hidden=mode!=='ny';$('kglemt').hidden=mode==='ny';$('kgo').textContent=mode==='ny'?'Lag konto':'Logg inn';$('kpw').autocomplete=mode==='ny'?'new-password':'current-password';
-if(user){$('vmail').textContent=user.email;$('imail').textContent=user.email;$('slem').value=user.email}$('navk').textContent=uid?'Konto':'Logg inn'}
-async function mailVer(){try{await F.sendEmailVerification(user,{url:location.href.split('#')[0]+'#konto'})}catch(e){if(e.code==='auth/unauthorized-continue-uri'||e.code==='auth/invalid-continue-uri')await F.sendEmailVerification(user);else throw e}}
+if(user){$('vmail').textContent=user.email;$('imail').textContent=user.email;$('slem').value=user.email}$('navk').textContent=user?'Konto':'Lag konto'}
+async function mailVer(){try{await F.sendEmailVerification(user,{url:location.origin+location.pathname+'?stadfesta=1#konto'})}catch(e){if(e.code==='auth/unauthorized-continue-uri'||e.code==='auth/invalid-continue-uri')await F.sendEmailVerification(user);else throw e}}
 async function checkVer(quiet){if(!user||uid)return;try{await user.reload();if(user.emailVerified){await enter()}else if(!quiet)kay('E-posten er ikkje stadfesta enno. Opne lenka i e-posten først.')}catch(e){if(!quiet)aerr(e)}}
-async function enter(){const u=user;await u.getIdToken(true);const id=u.uid,ref=F.doc(F.db,'profiles',id),s=await F.getDoc(ref);let p=s.exists()?s.data():null;
+let inne=null;function enter(){return inne||(inne=enter2().finally(()=>inne=null))}
+async function enter2(){const u=user;await u.getIdToken(true);const id=u.uid,ref=F.doc(F.db,'profiles',id),s=await F.getDoc(ref);let p=s.exists()?s.data():null;
 if(!p||p.del){const r=LS.get('reg',{}),m=(u.displayName||r.m||'Spelar').slice(0,30);p={n:(r.n||'Laget til '+m).slice(0,30),m,l:''};await F.setDoc(ref,{...p,at:F.serverTimestamp()})}
 const d={};await Promise.all(D5.map(async k=>{const x=await F.getDoc(F.doc(F.db,'days',String(k),'lineups',id));if(x.exists()){const y=x.data();d[k]={p:y.p,c:y.c,x:y.x}}}));
 if(user!==u)return;own={n:p.n,m:p.m,l:p.l||'',d};uid=id;teams={[id]:own};
 const q=LS.get('draft',null);if(q&&!Object.keys(d).length&&dcl(q.draft)){draft=dcl(q.draft);isSug=false;dirty=true;$('tn').value=own.n;$('mn').value=own.m;}
-isAdm=await F.getDoc(F.doc(F.db,'admin','ping')).then(()=>true,()=>false);$('navadm').hidden=!isAdm;if(isAdm)adm.day=[...D5].reverse().find(started)||1;kay('');rAll();rKonto();page();sync(true)}
+isAdm=await F.getDoc(F.doc(F.db,'admin','ping')).then(()=>true,()=>false);$('navadm').hidden=!isAdm;if(isAdm)adm.day=[...D5].reverse().find(started)||1;LS.set('harkonto',1);authKlar=true;const tom=!Object.keys(d).length,bygd=!!(q&&dcl(q.draft))&&!problems(draft).length;if(location.hash==='#konto')location.hash='#lag';kay('');rAll();rKonto();page();sync(true);if(tom&&bygd&&openDay())await save();if(tom)tilBrett()}
 function leave(){uid=null;own=null;isAdm=false;teams={};ready=false;syncAt=0;$('navadm').hidden=true;rAll();rKonto();page()}
 $('ny').onclick=()=>{mode='ny';kay('');rKonto()};$('inn').onclick=()=>{mode='inn';kay('');rKonto()};
 $('kform').onsubmit=async e=>{e.preventDefault();const em=$('kem').value.trim(),pw=$('kpw').value,n=$('ktn').value.trim(),m=$('kmn').value.trim();
@@ -265,7 +267,7 @@ $('slettj').onclick=async()=>{const id=uid;try{await F.reauthenticateWithCredent
 /* Installer */
 const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),andr=/android/i.test(ua),inapp=/FBAN|FBAV|FB_IAB|Messenger|Instagram|Snapchat|TikTok|musical_ly|LinkedInApp|GSA\//i.test(ua)||(andr&&/; wv\)/.test(ua));
 let app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-function iBar(){$('app').hidden=app;$('ibar').hidden=app||!!LS.get('skjul',0)||!(ios||andr||window.rfInst)}
+function iBar(){$('app').hidden=app;$('ibar').hidden=!uid||!Object.keys(own?.d||{}).length||app||!!LS.get('skjul',0)||!(ios||andr||window.rfInst)}
 async function install(){const e=window.rfInst;if(e&&!inapp){window.rfInst=null;e.prompt();const r=await e.userChoice;if(r.outcome==='accepted'){app=true}iBar();return}
 const del='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Del-ikonet"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>',sam=/SamsungBrowser/i.test(ua),ff=/Firefox/i.test(ua);let p='',s=[];
 if(inapp){p='Du har opna sida inne i ein annan app, og der går det ikkje an å leggje ho på heimskjermen.';s=['Trykk «Kopier lenka» under.',`Opne ${ios?'Safari':'Chrome'} og lim inn lenka i adressefeltet.`,'Trykk «Last ned appen» der.']}
@@ -324,12 +326,55 @@ $('rnd').onclick=()=>edit(()=>{const p=rnd();draft.s=lay({p,c:defC(p)}).s});$('c
 $('undo').onclick=()=>{if(hist.length){draft=JSON.parse(hist.pop());dirty=true;keep();rLag()}};
 $('trip').onchange=e=>{const v=e.target.checked;edit(()=>draft.x=v)};for(const i of ['tn','mn'])$(i).oninput=()=>{dirty=true;keep()};
 $('save').onclick=save;$('opp').onclick=()=>{sync(true);poll(true)};
-const TABS=['lag','tabell','regler','konto','personvern','admin'];
-function page(){let h=location.hash.slice(1);if(!TABS.includes(h)||(h==='admin'&&!isAdm))h='lag';for(const s of TABS)$('p-'+s).hidden=s!==h;$('om').hidden=h!=='lag'&&h!=='regler';document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(h==='tabell')sync()}
+const TABS=['lag','tabell','notter','regler','konto','personvern','admin'];
+function page(){let h=location.hash.slice(1);if(!TABS.includes(h)||(h==='admin'&&!isAdm))h='lag';for(const s of TABS)$('p-'+s).hidden=s!==h;$('om').hidden=h!=='lag'&&h!=='regler';document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(h==='tabell')sync();if(h==='notter')rNott();document.body.classList.toggle('under',h!=='lag');rStart()}
 addEventListener('hashchange',()=>{page();scrollTo(0,0)});
 document.querySelectorAll('nav [data-i]').forEach(e=>e.innerHTML=pcs('w'+e.dataset.i));
 $('prog').innerHTML=D5.map(k=>`<div class="day"><b>${DAYS[k].d}</b><div><b>${DAYS[k].l}</b><br><span class="soft">${DAYS[k].s}</span></div></div>`).join('');
 document.querySelectorAll('.kontakt').forEach(e=>e.textContent=C.kontakt||'arrangøren');
+/* Julenøtter */
+const NO=window.NOTTER||{fakta:[],notter:[]},TY={tips:'Fantasytips',fakta:'Visste du?',nytt:'Sjakknytt'},HB={p:124,r:142,n:142,b:158,q:166,k:180};
+{const d=document.querySelector('#scene defs'),g=document.getElementById('pd').cloneNode(true);g.id='ps';['#6b4a58','#38141f','#160409'].forEach((c,i)=>g.children[i].setAttribute('stop-color',c));d.append(g);for(const k in HB){const s=document.getElementById('w'+k).cloneNode(true);s.id='s'+k;s.firstElementChild.setAttribute('fill','url(#ps)');s.querySelectorAll('[stroke]').forEach(e=>e.setAttribute('stroke','#f3d9de'));s.querySelectorAll('circle[fill]').forEach(e=>e.setAttribute('fill','#f3d9de'));d.append(s)}}
+const brikke=c=>{const k=c.toLowerCase(),x=HB[k];return`<svg viewBox="${-x/2} ${8-x} ${x} ${x}" aria-hidden="true"><use href="#${c===k?'s':'w'}${k}"/></svg>`};
+const NAMN={p:'bonde',r:'tårn',n:'springar',b:'løpar',q:'dronning',k:'konge'};
+function brett(f,snu,fr,ti){const b=[];f.split('/').forEach((r,y)=>{let x=0;for(const c of r)if(/\d/.test(c))x+=+c;else b[(7-y)*8+x++]=c});let o='',ord=[];b.forEach((c,i)=>ord.push(`${c===c.toLowerCase()?'svart':'kvit'} ${NAMN[c.toLowerCase()]} ${'abcdefgh'[i%8]}${(i>>3)+1}`));
+for(let v=0;v<64;v++){const y=snu?v>>3:7-(v>>3),x=snu?7-v%8:v%8,i=y*8+x;o+=`<i class="${(x+y)%2?'l':'m'}${i===fr?' fr':i===ti?' ti':''}">${v%8===0?`<em class="a">${y+1}</em>`:''}${v>55?`<em class="b">${'abcdefgh'[x]}</em>`:''}${b[i]?brikke(b[i]):''}</i>`}
+return`<div class="brt" role="img" aria-label="Sjakkbrett: ${ord.filter(Boolean).join(', ')}">${o}</div>`}
+let svar=LS.get('notter',{}),nr=0,spel=0,nStart=false;const nid=n=>n.o,rett=()=>NO.notter.filter(n=>svar[nid(n)]===n.r).length;
+function vis(i){nr=i;spel++;rNott()}
+function rNott(){if(!NO.notter.length)return;if(!nStart){nStart=true;const u=NO.notter.findIndex(n=>svar[nid(n)]==null);nr=u<0?0:u}
+const n=NO.notter[nr],s=svar[nid(n)],f=s!=null,ok=s===n.r,sv=Object.keys(svar).filter(k=>NO.notter.some(n=>nid(n)===k)).length,sl=n.s?.[n.s.length-1],A=NO.notter.length;
+$('nott').innerHTML=`<div class="nb ${n.b?'br':'utan'}">${n.b?`<div id="nbr">${f&&sl?brett(sl[0],n.h,sl[1],sl[2]):brett(n.b,n.h)}</div>`:''}<div><p class="nt num">Nøtt ${nr+1} av ${A} · ${rett()} rette${n.s?` · ${n.h?'svart':'kvit'} trekkjer`:''}</p><h3 id="nh" tabindex="-1" style="outline:0">${esc(n.o)}</h3><p>${esc(n.q)}</p>
+<div class="vl">${n.v.map((v,i)=>`<button data-s="${i}" ${f?'disabled':''} class="${f?(i===n.r?'ja':i===s?'nei':''):''}">${esc(v)}</button>`).join('')}</div>
+<div role="status">${f?`<div class="sv"><b>${ok?'Heilt rett!':'Ikkje denne gongen.'}</b>${esc(n.f)}</div>`:''}</div>
+<div class="acts"><button data-n="-1" ${nr?'':'disabled'}>Førre</button><button data-n="1" class="${f?'go':''}" ${nr<A-1?'':'disabled'}>Neste nøtt</button>${f&&n.s?'<button data-n="0">Spel av</button>':''}</div>
+<div class="pk" aria-label="Alle nøttene">${NO.notter.map((x,i)=>{const q=svar[nid(x)];return`<button class="num ${q==null?'':q===x.r?'ja':'nei'}" data-g="${i}" ${i===nr?'aria-current="true"':''} aria-label="Nøtt ${i+1}${q==null?'':q===x.r?', rett':', feil'}">${i+1}</button>`}).join('')}</div>
+${sv===A?`<div class="sv" style="margin-top:16px"><b>Du klarte ${rett()} av ${A}!</b>${rett()===A?'Imponerande. Alle rette!':rett()>=A*.7?'Sterkt levert.':'Godt forsøk. Prøv gjerne ein gong til.'}<div class="acts"><button class="go" data-k="1">Utfordre ein ven</button><button data-k="0">Start på nytt</button></div></div>`:''}</div></div>`}
+async function spelAv(n){const id=++spel,el=()=>$('nbr'),ro=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!n.s||!el())return;el().innerHTML=brett(n.b,n.h);for(const [f,a,b] of n.s){await pause(ro?0:750);if(id!==spel||!el())return;el().innerHTML=brett(f,n.h,a,b)}}
+$('nott').onclick=async e=>{const b=e.target.closest('button'),d=b?.dataset;if(!d)return;const n=NO.notter[nr];if(d.s!=null){svar[nid(n)]=+d.s;LS.set('notter',svar);rNott();if(n.s)spelAv(n)}else if(d.n==='0')spelAv(n);else if(d.n||d.g){vis(d.g?+d.g:nr+ +d.n);$('nh').focus({preventScroll:true});const t=$('nott').getBoundingClientRect().top;if(t<0)scrollBy(0,t-70)}
+else if(d.k==='0'){svar={};LS.set('notter',svar);vis(0)}else if(d.k){const t=`Eg klarte ${rett()} av ${NO.notter.length} julenøtter i Romjuls Sjakkfantasy. Klarer du fleire? https://imlandoy.github.io/romjulsfantasy/#notter`;try{if(navigator.share&&(ios||andr))await navigator.share({text:t});else{await navigator.clipboard.writeText(t);b.textContent='Kopiert, lim inn til ein ven'}}catch(x){}}};
+let ff='';function rFakta(){$('nfl').innerHTML=[['','Alt'],['fakta','Fun facts'],['tips','Fantasytips'],['nytt','Sjakknytt']].map(([k,t])=>`<button data-f="${k}" aria-pressed="${ff===k}">${t}</button>`).join('');$('fk').innerHTML=NO.fakta.filter(x=>!ff||x.t===ff).map(x=>`<article class="${esc(x.t)}"><small>${TY[x.t]||''}</small><h3>${esc(x.o)}</h3><p>${esc(x.x)}</p>${/^https:\/\//.test(x.u||'')?`<a href="${esc(x.u)}" target="_blank" rel="noopener">Kjelde: ${esc(x.k)}</a>`:''}</article>`).join('')}
+$('nfl').onclick=e=>{const b=e.target.closest('button');if(b){ff=b.dataset.f;rFakta()}};rFakta();
+let ti=LS.get('tipsnr',-1);function nyttTips(){if(!NO.fakta.length){$('tips').hidden=true;return}ti=(ti+1)%NO.fakta.length;LS.set('tipsnr',ti);const x=NO.fakta[ti];$('tips').innerHTML=`<small>${TY[x.t]}</small><b>${esc(x.o)}</b><u>Les meir og løys julenøtter</u>`}
+nyttTips();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(!document.hidden&&!$('p-lag').hidden&&!$('tips').matches(':hover,:focus'))nyttTips()},12e3);
+/* Kom i gang: konto, stadfest, lagre */
+let authKlar=!LS.get('harkonto',0);
+const steg=()=>!F||!authKlar||!openDay()?0:!user?1:!uid?2:!Object.keys(own?.d||{}).length?3:4;
+const tilKonto=m=>{if(m){mode=m;rKonto()}location.hash='#konto'},tilBrett=()=>{if(location.hash&&location.hash!=='#lag')location.hash='#lag';setTimeout(()=>document.querySelector('.meter').scrollIntoView({behavior:'smooth',block:'start'}),60)};
+let sisteSteg='';
+function rStart(){const s=steg(),side=TABS.find(t=>!$('p-'+t).hidden),lag=side==='lag',ny=s>0&&s<4;document.body.classList.toggle('ny',ny&&lag);
+$('cta').hidden=!ny;$('cta').textContent=['','Lag konto og bli med','Stadfest e-posten din','Set opp laget ditt'][s]||'';
+const fv=lag&&(((s===1||s===2)&&scrollY>520)||(uid&&openDay()&&(dirty||s===3)));$('fast').hidden=!fv;document.body.classList.toggle('med-fast',!!fv);if(fv){const n=N-draft.p.length;$('fastb').textContent=s===1?'Lag konto for å vere med':s===2?'Stadfest e-posten for å vere med':n?`Vel ${n} ${n===1?'spelar':'spelarar'} til`:'Lagre laget'}
+const vis=ny&&side!=='konto'&&side!=='personvern'&&side!=='admin';$('stg').hidden=!vis;if(!vis){sisteSteg='';return}const key=s+(user?.email||'');if(key===sisteSteg)return;sisteSteg=key;
+const L=[['Lag konto','Gratis. Du treng berre e-post og eit passord.','<button data-a="ny">Lag konto</button><button data-a="inn">Eg har konto</button>'],['Stadfest e-posten',s===2?`Trykk på lenka vi sende til ${esc(user.email)}. Sjekk søppelposten!`:'Trykk på lenka du får på e-post. Ho hamnar ofte i søppelposten.','<button data-a="ver">Eg har stadfesta</button><button data-a="igjen">Send på nytt</button>'],['Vel laget og lagre','Sju spelarar og ein kaptein. Hugs å trykkje «Lagre laget».','<button data-a="lag">Set opp laget</button>']];
+$('stg').innerHTML=`<div><h2 id="sth">${s===1?'Slik blir du med':s===2?'Nesten framme!':'Siste steg!'}</h2><ol>${L.map(([t,x,k],i)=>{const c=i+1<s?'ferdig':i+1===s?'no':'seinare';return`<li class="${c}"><i>${i+1<s?'✓':i+1}</i><b>${t}</b><span>${x}</span>${i+1===s?`<div class="kn">${k}</div>`:''}</li>`}).join('')}</ol><p id="stm" role="status" style="font-weight:700;margin-top:10px"></p></div>`}
+$('stg').onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;if(a==='ny'||a==='inn')tilKonto(a);else if(a==='lag')tilBrett();else if(a==='igjen'){try{await mailVer();$('stm').textContent='Vi har sendt ein ny e-post.'}catch(x){$('stm').textContent=ERR[x.code]||'Noko gjekk gale. Prøv igjen.'}}else{$('stm').textContent='Sjekkar …';await checkVer();if(!uid&&$('stm'))$('stm').textContent='E-posten er ikkje stadfesta enno. Trykk på lenka i e-posten først.'}};
+let nede=false;addEventListener('scroll',()=>{const n=scrollY>520;if(n!==nede){nede=n;rStart()}},{passive:true});
+$('cta').onclick=()=>{const s=steg();s===1?tilKonto('ny'):s===2?tilKonto():tilBrett()};
+$('fastb').onclick=()=>{const s=steg();if(s===1){if(!isSug)keep();tilKonto('ny')}else if(s===2)tilKonto();else if(draft.p.length<N)tilBrett();else{save().then(()=>{if(dirty)$('msg').scrollIntoView({behavior:'smooth',block:'center'})})}};
+/* Ventar på stadfesting: sjekk av seg sjølv */
+setInterval(()=>{if(user&&!uid&&!document.hidden)checkVer(true)},5e3);document.addEventListener('visibilitychange',()=>{if(user&&!uid&&!document.hidden)checkVer(true)});
+if(/[?&]stadfesta=1/.test(location.search)){history.replaceState(null,'',location.pathname+'#konto');setTimeout(()=>{if(!user){mode='inn';rKonto();kay('E-posten er stadfesta! Logg inn her, eller gå tilbake dit du laga kontoen.')}},1800)}
 let lastOpen=-1;
 function tick(){const k=openDay();if(k!==lastOpen){const f=lastOpen!==-1;lastOpen=k;rAll();if(f){dirty=dirty&&!!k;setTimeout(()=>{sync(true);poll()},4e3)}}if(!k){$('clockl').textContent='VM i sjakk';ur([['–','ute']]);return}const s=Math.max(0,Math.floor((dl(k)-Date.now())/1e3)),z=x=>String(x).padStart(2,'0');$('clockl').textContent=`Frist ${DAYS[k].d} kl. 12.00`;ur([[Math.floor(s/86400),'dagar'],[z(Math.floor(s%86400/3600)),'timar'],[z(Math.floor(s%3600/60)),'min'],[z(s%60),'sek']])}
 function ur(a){const e=$('clock');if(e.children.length!==a.length)e.innerHTML=a.map(()=>'<span><b></b><em style="font-style:normal"></em></span>').join('');a.forEach(([v,t],i)=>{const c=e.children[i];c.firstChild.textContent=v;c.lastChild.textContent=t})}
@@ -337,7 +382,7 @@ function ur(a){const e=$('clock');if(e.children.length!==a.length)e.innerHTML=a.
 sky.addEventListener('click',e=>{const p=e.target.closest('.pc');if(!p)return;p.classList.remove('opp');p.getBoundingClientRect();p.classList.add('opp')});sky.addEventListener('animationend',e=>{if(e.animationName==='opp')e.target.classList.remove('opp')})}
 /* Fjern e-post som nettlesaren sjølv har fylt inn i søkjefelta */
 for(const t of [300,1000,2500])setTimeout(()=>{for(const i of ['q','vq'])if($(i).value.includes('@')){$(i).value='';rList()}},t);
-function rAll(){loadMine();rLag();rTab();if(isAdm&&!adm.dirty){loadAdm();rAdm()}}
+function rAll(){loadMine();rLag();rTab();rStart();iBar();if(isAdm&&!adm.dirty){loadAdm();rAdm()}}
 {const q=LS.get('draft',null);if(q&&dcl(q.draft)){draft=dcl(q.draft);isSug=false;$('tn').value=q.n||'';$('mn').value=q.m||'';}}
 page();tick();setInterval(tick,1000);rKonto();poll();setInterval(poll,6e4);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();checkVer(true);if(!$('p-tabell').hidden)sync()}});
@@ -347,5 +392,5 @@ if(C.firebase?.apiKey&&!/LIM/.test(C.firebase.apiKey)){const V='https://www.gsta
 try{const [a,b,c]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(V+f)));const ap=a.initializeApp(C.firebase);F={...b,...c,auth:b.getAuth(ap),db:c.getFirestore(ap)};F.auth.languageCode='no';rKonto();
 F.onSnapshot(F.collection(F.db,'results'),s=>{results={};s.forEach(d=>{const k=+d.id.slice(1);if(DAYS[k])results[k]=d.data()});rAll()},()=>{});
 F.onSnapshot(F.doc(F.db,'config','main'),s=>{const d=s.exists()?s.data():{},o=cfg.src;cfg={out:Array.isArray(d.out)?d.out:[],src:d.src||''};if(o!==cfg.src){tours=null;poll()}rAll()},()=>{});
-F.onAuthStateChanged(F.auth,async u=>{user=u;if(!u){leave();return}rKonto();if(u.emailVerified)try{await enter()}catch(e){kay('Fekk ikkje henta laget ditt. Sjekk nettsambandet og last sida på nytt.')}else{rLag()}})}
+F.onAuthStateChanged(F.auth,async u=>{user=u;authKlar=true;if(!u){LS.del('harkonto');leave();return}rKonto();rStart();if(u.emailVerified)try{await enter()}catch(e){kay('Fekk ikkje henta laget ditt. Sjekk nettsambandet og last sida på nytt.')}else{rLag()}})}
 catch(e){$('k-off').hidden=false;$('k-off').textContent='Får ikkje kontakt med innlogginga. Sjekk nettsambandet og last sida på nytt.'}}
