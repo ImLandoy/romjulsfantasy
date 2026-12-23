@@ -94,12 +94,10 @@ k:['.....#.....','....###....','.....#.....','.###.#.###.','###########','###.##
 const st=(x,y)=>`M${x} ${y}l5 4v6l-5-4zM${x+10} ${y}l-5 4v6l5-4z`;
 const stitch=(g,ox=0,oy=0)=>g.map((r,y)=>[...r].map((c,x)=>c==='#'?st((x+ox)*10,(y+oy)*10):'').join('')).join('');
 const SV={};for(const k in G)SV[k]=`<svg viewBox="0 0 110 126" aria-hidden="true"><path fill="currentColor" d="${stitch(G[k])}"/></svg>`;
+{const hat=[['r',5,-2],['r',6,-2],['r',4,-1],['r',5,-1],['r',6,-1],...[4,5,6,7].map(x=>['r',x,0]),...[3,4,5,6,7].map(x=>['r',x,1]),['w',7,-3],['w',8,-3],['w',7,-2],...[2,3,4,5,6,7,8].map(x=>['w',x,2])],pp=c=>hat.filter(a=>a[0]===c).map(a=>st(a[1]*10,a[2]*10)).join('');
+SV.c=`<svg viewBox="0 -32 110 158" aria-hidden="true"><path fill="currentColor" d="${stitch(['','','',...G.k.slice(3)])}"/><path fill="#6b0616" d="${pp('r')}"/><path fill="#fff" d="${pp('w')}"/></svg>`;
+document.querySelector('.garl').style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 30"><path d="M0 3Q30 17 60 3T120 3" fill="none"/><path d="M0 3Q30 16 60 3Q90 16 120 3" fill="none" stroke="#1f5a44" stroke-width="2.5"/>'+[[15,9,'#ffd23f'],[45,9,'#fff'],[75,9,'#58b07a'],[105,9,'#ff8a7a']].map(([x,y,c])=>`<path d="M${x-2.5} ${y-1}h5v4h-5z" fill="#1f5a44"/><path d="M${x} ${y+3}c6 3 5 10 0 14c-5-4-6-11 0-14z" fill="${c}" stroke="#7f0a1c" stroke-opacity=".35"/>`).join('')+'</svg>')}")`;}
 const kind=p=>p.pr>=12?'q':p.pr>=9.5?'r':p.pr>=7.5?'b':p.pr>=5.5?'n':'p';
-{const seq=['p','n','b','r','q','k'],W=seq.length*14;let all='',w='';
-for(let y=0;y<19;y++)for(let x=0;x<W;x++)all+=st(x*10,y*10);
-for(let x=0;x<W;x++){if(x%2)w+=st(x*10,0)+st(x*10,170);else w+=st(x*10,10)+st(x*10,180);if(x%4<2)w+='';}
-seq.forEach((k,i)=>{w+=stitch(G[k],i*14+1,3);const c=i*14+13;for(const [dx,dy] of [[0,0],[-1,1],[1,1],[0,2]])if(c+dx<W&&dx<1)w+=st((c+dx)*10,(7+dy)*10);});
-$('knit').style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W*10} 196"><path fill="#fff" fill-opacity=".09" d="${all}"/><path fill="#fff" d="${w}"/></svg>`)}")`;}
 
 /* Tilstand */
 const C=window.RF||{},sug=['carlsen-magnus','dubov-daniil','giri-anish','murzin-volodar','lu-shanglei','haug-havard','amar-elham'];
@@ -157,8 +155,8 @@ const keep=()=>LS.set('draft',{draft,n:$('tn').value,m:$('mn').value,l:$('lg').v
 function edit(fn){hist.push(JSON.stringify(draft));if(hist.length>30)hist.shift();fn();if(draft.c===NOC||!draft.p.includes(draft.c))draft.c=defC(draft.p);dirty=true;isSug=false;$('msg').textContent='';keep();rLag()}
 const short=p=>{const w=p.n.split(' ');return p.n.length<13?p.n:/^(Yu|Lu|Bu|Ma) |^R | [VM]$/.test(p.n)?p.n.replace(/^R /,''):p.n.startsWith('Jorden')?'Van Foreest':w[w.length-1]};
 function rBoard(){const k=openDay(),o=draft.p.filter(i=>i!==draft.c).sort((a,b)=>M.get(b).pr-M.get(a).pr),s=[o[0],o[1],o[2],draft.c,o[3],o[4],o[5]];
-$('board').innerHTML=s.map((i,j)=>{const e=[0,1,5,6].includes(j)?' e':'',c=j===3;if(!i)return`<div class="slot x${e}">${SV[c?'k':'p']}<div class="tag">${c?'Kaptein':'Ledig plass'}</div></div>`;const p=M.get(i);
-return`<div class="slot${e}${c?' c':''}">${SV[c?'k':kind(p)]}<div class="tag">${esc(short(p))}<span class="num">${cfg.out.includes(i)?'Trukket':f1(p.pr)+' mill.'}</span></div>${k?`<div class="b">${i===NOC?'':`<button data-c="${i}" class="${c?'on':''}" aria-label="Gjør ${esc(p.n)} til kaptein" aria-pressed="${c}">K</button>`}<button data-r="${i}" aria-label="Fjern ${esc(p.n)}">✕</button></div>`:''}</div>`}).join('')}
+$('board').innerHTML=s.map((i,j)=>{const e=[0,1,5,6].includes(j)?' e':'',c=j===3;if(!i)return`<div class="slot x${e}">${SV[c?'c':'p']}<div class="tag">${c?'Kaptein':'Ledig plass'}</div></div>`;const p=M.get(i);
+return`<div class="slot${e}${c?' c':''}">${SV[c?'c':kind(p)]}<div class="tag">${esc(short(p))}<span class="num">${cfg.out.includes(i)?'Trukket':f1(p.pr)+' mill.'}</span></div>${k?`<div class="b">${i===NOC?'':`<button data-c="${i}" class="${c?'on':''}" aria-label="Gjør ${esc(p.n)} til kaptein" aria-pressed="${c}">K</button>`}<button data-r="${i}" aria-label="Fjern ${esc(p.n)}">✕</button></div>`:''}</div>`}).join('')}
 function rList(){const q=norm($('q').value),s=$('so').value,fi=$('fi').value,left=BUD-cost(draft.p),k=openDay();
 let a=P.filter(p=>(!q||(p.k+' '+norm(p.n)+' '+p.f.toLowerCase()).includes(q))&&(fi!=='nor'||p.f==='NOR')&&(fi!=='aff'||p.pr<=left||draft.p.includes(p.id)));
 const key={pr:p=>-p.pr*1e4-p.r-p.b,pa:p=>p.pr*1e4-p.r-p.b,pt:p=>-tot(p.id)*1e4-p.pr,r:p=>-p.r,b:p=>-p.b}[s];a.sort((x,y)=>key(x)-key(y));
@@ -227,11 +225,19 @@ $('slett').onclick=()=>{$('slettb').hidden=!$('slettb').hidden};
 $('slettj').onclick=async()=>{const id=uid;try{await F.reauthenticateWithCredential(user,F.EmailAuthProvider.credential(user.email,$('slpw').value));for(const k of D5)if(!started(k))await F.deleteDoc(F.doc(F.db,'days',String(k),'lineups',id));await F.setDoc(F.doc(F.db,'profiles',id),{n:'Slettet',m:'Slettet',l:'',del:true,at:F.serverTimestamp()});for(const k of ['prof','draft','reg'])LS.del(k);await F.deleteUser(user);$('slpw').value='';$('slettb').hidden=true;kay('Kontoen er slettet.')}catch(e){aerr(e)}};
 
 /* Installer */
-let inst=null;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('ibtn').hidden=false;$('itxt').textContent='Legg spillet på hjemskjermen, så åpner det som en vanlig app.'});
-addEventListener('appinstalled',()=>{$('app').hidden=true});$('app').hidden=!!app;
-$('itxt').textContent=ios?'Åpne siden i Safari, trykk på Del-knappen og velg «Legg til på Hjem-skjerm».':'Åpne menyen i Chrome og velg «Legg til på startsiden» eller «Installer app».';
-$('ibtn').onclick=async()=>{if(!inst)return;inst.prompt();await inst.userChoice;inst=null;$('ibtn').hidden=true};
+const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),andr=/android/i.test(ua),inapp=/FBAN|FBAV|FB_IAB|Messenger|Instagram|Snapchat|TikTok|musical_ly|LinkedInApp|GSA\//i.test(ua)||(andr&&/; wv\)/.test(ua));
+let app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function iBar(){$('app').hidden=app;$('ibar').hidden=app||!!LS.get('skjul',0)||!(ios||andr||window.rfInst)}
+async function install(){const e=window.rfInst;if(e&&!inapp){window.rfInst=null;e.prompt();const r=await e.userChoice;if(r.outcome==='accepted'){app=true}iBar();return}
+const del='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Del-ikonet"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>',sam=/SamsungBrowser/i.test(ua),ff=/Firefox/i.test(ua);let p='',s=[];
+if(inapp){p='Du har åpnet siden inne i en annen app, og der går det ikke an å legge den på hjemskjermen.';s=['Trykk «Kopier lenken» under.',`Åpne ${ios?'Safari':'Chrome'} og lim inn lenken i adressefeltet.`,'Trykk «Last ned appen» der.']}
+else if(ios){p='På iPhone og iPad legger du den til selv. Det tar noen få trykk.';s=[`Trykk på Del-knappen ${del} i nettleseren. Ser du den ikke, så trykk først på de tre prikkene.`,'Bla nedover og velg <b>Legg til på Hjem-skjerm</b>.','Trykk <b>Legg til</b>. Så ligger appen på hjemskjermen.']}
+else if(andr){p='Noen få trykk, så ligger appen på startsiden.';s=sam?['Trykk på menyen ☰ nederst til høyre.','Velg <b>Legg til side på</b> og så <b>Startsiden</b>.','Trykk <b>Legg til</b>.']:['Trykk på menyen ⋮ øverst til høyre i nettleseren.',`Velg <b>${ff?'Legg til på startsiden':'Legg til på startsiden'}</b> eller <b>Installer app</b>.`,'Bekreft med <b>Installer</b> eller <b>Legg til</b>.']}
+else{p='Åpne denne siden på telefonen, og trykk «Last ned appen» der.';s=['Kopier lenken og send den til telefonen din.','Åpne den i Safari på iPhone eller Chrome på Android.']}
+$('idp').textContent=p;$('ids').innerHTML=s.map(x=>'<li>'+x+'</li>').join('');$('idc').hidden=!(inapp||(!ios&&!andr));$('idc').textContent='Kopier lenken';$('idlg').showModal()}
+$('iopen').onclick=$('ibtn').onclick=install;$('ilukk').onclick=()=>{LS.set('skjul',1);iBar()};$('idx').onclick=()=>$('idlg').close();$('idlg').onclick=e=>{if(e.target===$('idlg'))$('idlg').close()};
+$('idc').onclick=async()=>{const l=location.href.split('#')[0];try{await navigator.clipboard.writeText(l);$('idc').textContent='Kopiert'}catch(e){$('idp').textContent=l}};
+addEventListener('rf-inst',iBar);addEventListener('appinstalled',()=>{app=true;iBar()});iBar();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* Arrangør */
@@ -269,7 +275,10 @@ document.querySelectorAll('nav [data-i]').forEach(e=>e.innerHTML=SV[e.dataset.i]
 $('prog').innerHTML=D5.map(k=>`<div class="day"><b>${DAYS[k].d}</b><div><b>${DAYS[k].l}</b><br><span class="soft">${DAYS[k].s}</span></div></div>`).join('');
 document.querySelectorAll('.kontakt').forEach(e=>e.textContent=C.kontakt||'arrangøren');
 let lastOpen=-1;
-function tick(){const k=openDay();if(k!==lastOpen){const f=lastOpen!==-1;lastOpen=k;rAll();if(f){dirty=dirty&&!!k;setTimeout(()=>{sync(true);poll()},4e3)}}if(!k){$('clockl').textContent='VM';$('clock').textContent='Alle frister er ute';return}let s=Math.floor((dl(k)-Date.now())/1e3);const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);$('clockl').textContent=`Neste frist: ${DAYS[k].d} kl. 12.00`;$('clock').textContent=(d?`${d} d `:'')+`${h} t ${m} min`+(d?'':` ${s%60} s`)}
+function tick(){const k=openDay();if(k!==lastOpen){const f=lastOpen!==-1;lastOpen=k;rAll();if(f){dirty=dirty&&!!k;setTimeout(()=>{sync(true);poll()},4e3)}}if(!k){$('clockl').textContent='VM i sjakk';ur([['–','ute']]);return}const s=Math.max(0,Math.floor((dl(k)-Date.now())/1e3)),z=x=>String(x).padStart(2,'0');$('clockl').textContent=`Frist ${DAYS[k].d} kl. 12.00`;ur([[Math.floor(s/86400),'dager'],[z(Math.floor(s%86400/3600)),'timer'],[z(Math.floor(s%3600/60)),'min'],[z(s%60),'sek']])}
+function ur(a){const e=$('clock');if(e.children.length!==a.length)e.innerHTML=a.map(()=>'<span><b></b><em style="font-style:normal"></em></span>').join('');a.forEach(([v,t],i)=>{const c=e.children[i];c.firstChild.textContent=v;c.lastChild.textContent=t})}
+{const sky=document.querySelector('.sky');if(matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches)sky.addEventListener('pointermove',e=>sky.style.setProperty('--px',(.5-e.clientX/innerWidth)*2));
+sky.addEventListener('click',e=>{const p=e.target.closest('.pc');if(!p)return;p.classList.remove('opp');p.getBoundingClientRect();p.classList.add('opp')});sky.addEventListener('animationend',e=>{if(e.animationName==='opp')e.target.classList.remove('opp')})}
 function rAll(){loadMine();rLag();rTab();if(isAdm&&!adm.dirty){loadAdm();rAdm()}}
 {const q=LS.get('draft',null);if(q&&clean(q.draft)){draft=clean(q.draft);isSug=false;$('tn').value=q.n||'';$('mn').value=q.m||'';$('lg').value=q.l||''}}
 page();tick();setInterval(tick,1000);rKonto();poll();setInterval(poll,6e4);

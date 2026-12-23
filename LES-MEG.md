@@ -38,5 +38,4 @@ I Firebase: **Authentication > Settings > Authorized domains > Add domain**. Leg
 - Trekkjer nokon seg, hukar du av «Trukket».
 
 ## Installere på telefonen
-- **Android:** opne lenka i Chrome, gå til kontosida og trykk «Installer appen».
-- **iPhone:** opne lenka i Safari, trykk Del og vel «Legg til på Hjem-skjerm».
+Opne lenka på telefonen og trykk **Last ned appen** øvst på sida. På iPhone viser appen kva du skal trykkje på. Opnar du lenka inne i Messenger eller Instagram, må du kopiere ho over i Safari eller Chrome.
