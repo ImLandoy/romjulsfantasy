@@ -317,7 +317,7 @@ $('undo').onclick=()=>{if(hist.length){draft=JSON.parse(hist.pop());dirty=true;k
 $('trip').onchange=e=>{const v=e.target.checked;edit(()=>draft.x=v)};for(const i of ['tn','mn'])$(i).oninput=()=>{dirty=true;keep()};
 $('save').onclick=save;$('opp').onclick=()=>{sync(true);poll(true)};
 const TABS=['lag','tabell','regler','konto','personvern','admin'];
-function page(){let h=location.hash.slice(1);if(!TABS.includes(h)||(h==='admin'&&!isAdm))h='lag';for(const s of TABS)$('p-'+s).hidden=s!==h;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(h==='tabell')sync()}
+function page(){let h=location.hash.slice(1);if(!TABS.includes(h)||(h==='admin'&&!isAdm))h='lag';for(const s of TABS)$('p-'+s).hidden=s!==h;$('om').hidden=h!=='lag'&&h!=='regler';document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(h==='tabell')sync()}
 addEventListener('hashchange',()=>{page();scrollTo(0,0)});
 document.querySelectorAll('nav [data-i]').forEach(e=>e.innerHTML=pcs('w'+e.dataset.i));
 $('prog').innerHTML=D5.map(k=>`<div class="day"><b>${DAYS[k].d}</b><div><b>${DAYS[k].l}</b><br><span class="soft">${DAYS[k].s}</span></div></div>`).join('');
