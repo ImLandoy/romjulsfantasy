@@ -205,17 +205,26 @@ section{padding-block:28px 56px}
 <div><h3>Korleis blir eg med?</h3><p>Set opp laget, lag ein konto og stadfest e-posten før første frist 26. desember kl. 12.00. Du kan òg bli med seinare og få poeng frå neste speledag. Alle deltakarar er med i same liga.</p></div>
 </div></div></div>
 <style>
-.row{border-bottom:1px solid var(--line)}.row summary{display:grid;grid-template-columns:42px minmax(0,1fr) 74px 74px;gap:10px;align-items:center;padding:12px 4px;cursor:pointer;list-style:none}
-.row summary::-webkit-details-marker{display:none}.row.me{background:var(--tint)}
-.row .rk{font-size:24px;font-weight:700}.row .t{font-size:24px;font-weight:700;text-align:right}.row .d{text-align:right}
-.head{display:grid;grid-template-columns:42px minmax(0,1fr) 74px 74px;gap:10px;padding:8px 4px;border-bottom:2px solid var(--ink);font-size:14px;font-weight:600}.head :nth-child(n+3){text-align:right}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) 58px 72px 14px;gap:10px;align-items:center;width:100%;min-height:68px;margin-top:8px;padding:10px 12px;border-radius:14px;background:var(--tint);color:var(--ink);text-align:left;font-weight:400;box-shadow:0 2px 0 var(--line)}
+.row.me{box-shadow:0 0 0 3px #ffd23f}.row .rk{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:400 17px/1 "Archivo Black",Impact,sans-serif;background:light-dark(#fff,#4a1a24)}.row .m1{background:#ffd23f;color:#2b0910}.row .m2{background:#d5dae2;color:#2b0910}.row .m3{background:#dca06d;color:#2b0910}
+.row b{font-size:17px;line-height:1.25;overflow-wrap:anywhere}.row .t{font-size:24px;font-weight:700;text-align:right}.row .d{text-align:right;color:var(--soft)}.row .pil{width:9px;height:9px;border:solid var(--link);border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
+.head{display:grid;grid-template-columns:44px minmax(0,1fr) 58px 72px 14px;gap:10px;padding:4px 12px 0;font-size:14px;font-weight:600;color:var(--soft)}.head :nth-child(n+3){text-align:right;white-space:nowrap}
+#lv{border:0;padding:0;margin:auto;width:min(680px,100%);max-width:100%;height:min(960px,100dvh);max-height:100dvh;background:var(--bg);color:var(--ink);border-radius:20px;overflow:hidden}#lv::backdrop{background:#14040ad9}#lv[open]{display:flex;flex-direction:column}html:has(#lv[open]){overflow:hidden}
+#lvt{background:#7f0a1c;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center}#lvt h2{color:#fff;font-size:25px;line-height:1.1;overflow-wrap:anywhere}#lvt p{font-size:15px;color:#ffd9de;margin-top:4px}#lvt .sum{text-align:right;font:400 32px/1 "Archivo Black",Impact,sans-serif;color:#ffd23f}#lvt .sum span{display:block;font:500 14px/1.3 Inter,system-ui,sans-serif;color:#ffd9de}#lvx{width:44px;height:44px;padding:0;border-radius:50%;background:#fff;color:#7f0a1c;font-size:18px}
+#lvb{outline:0;overflow-y:auto;overscroll-behavior:contain;flex:1;padding:14px 14px 24px}
+#lvd{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-bottom:14px}#lvd button{padding:8px 2px;border-radius:12px;background:var(--tint);color:var(--ink);font-size:14px;font-weight:500;line-height:1.25}#lvd b{display:block;font-size:19px}#lvd [aria-pressed=true]{background:#14204a;color:#fff}#lvd [aria-pressed=true] b{color:#ffd23f}
+.lvg{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 6px;padding:34px 8px 20px;align-items:end}.lvg .slot .p:hover svg{transform:none}.lvg .pg{font-size:15px!important;top:-14px;padding:2px 8px}.lvg .pg.nul{background:#6b4a50}.lvg .du{color:#1f7a55!important;font-weight:700!important}.lvg .c .du{color:#14503a!important}
+.lvi{display:grid;gap:8px}.lvi>div{background:var(--tint);border-radius:12px;padding:12px 14px}.lvi h3{font-size:16px;margin:0 0 2px}.lvi p{line-height:1.45}
+#lvn{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}#lvn button{background:#a50d24;color:#fff}#lvn button:disabled{opacity:.35}
+@media(max-width:700px){#lv{width:100%;height:100dvh;border-radius:0;margin:0}}
 .brk{padding:4px 4px 18px 52px}.brk h3{font-size:16px;margin-top:12px;display:flex;justify-content:space-between}
 .brk ul{margin:4px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 24px}.brk li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:3px 0}
 #mine .brk{padding-left:0}
 .empty{background:var(--red);color:#fff;border-radius:8px;padding:32px 24px;margin-top:16px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}.empty svg{height:120px}.empty div{flex:1 1 240px}
-@media(max-width:480px){.brk{padding-left:4px}.row summary,.head{grid-template-columns:32px minmax(0,1fr) 56px 60px}}
+@media(max-width:480px){.brk{padding-left:4px}.row,.head{grid-template-columns:40px minmax(0,1fr) 56px 58px 10px;gap:8px}.row{padding-inline:10px}.head{padding-inline:10px}}
 </style>
 <section id="p-tabell" class="w" hidden><h2>Ligaen</h2><p id="live" class="soft" style="margin-top:6px"></p><p id="terr" class="bad" role="status"></p><div class="acts" style="margin:12px 0"><button id="opp">Oppdater</button></div><div id="tab"></div></section>
+<dialog id="lv" aria-labelledby="lvh"><div id="lvt"></div><div id="lvb"></div><div id="lvn"></div></dialog>
 
 <style>
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px 48px;margin-top:20px}
