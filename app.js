@@ -153,7 +153,9 @@ const TOK=new Map(P.map(p=>[p.k.split(' ').sort().join(' '),p.id])),SUR=new Map(
 function who(q){const t=norm(q.name||'').split(' ').filter(Boolean),e=TOK.get([...t].sort().join(' '));if(e)return e;
 const c=P.filter(p=>{const s=SUR.get(p.id),rest=p.k.split(' ').filter(x=>!s.includes(x)),tr=t.filter(x=>!s.includes(x));return s.every(x=>t.includes(x))&&(p.f==='FIDE'||!q.fed||q.fed===p.f)&&rest.some(x=>tr.some(y=>x[0]===y[0]&&(x.length<2||y.length<2||x.startsWith(y)||y.startsWith(x))))});return c.length===1?c[0].id:null}
 const PT={'1-0':[1,0],'0-1':[0,1],'½-½':[.5,.5],'1/2-1/2':[.5,.5]};
-let wait=0;async function lj(path){if(Date.now()<wait)throw Error('Lichess ber oss vente litt.');const r=await fetch('https://lichess.org/api/broadcast/'+path,{headers:{Accept:'application/json'}});if(r.status===429){wait=Date.now()+9e4;throw Error('Lichess ber oss vente litt.')}if(!r.ok)throw Error('Lichess svara med feil '+r.status+'.');return r.json()}
+let wait=0;const VENT='Lichess ber oss vente litt.';async function lj(path){if(Date.now()<wait)throw Error(VENT);const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),2e4);let r;
+try{r=await fetch('https://lichess.org/api/broadcast/'+path,{headers:{Accept:'application/json'},signal:ac.signal});if(r.status===429){wait=Date.now()+65e3;throw Error(VENT)}if(!r.ok)throw Error('Lichess svara med feil '+r.status+'.');return await r.json()}
+catch(e){throw r&&e.name==='Error'?e:Error('Får ikkje kontakt med Lichess.')}finally{clearTimeout(tm)}}
 const srcIds=()=>[...new Set(String(cfg.src||C.lichess||'').split(/[\s,]+/).map(s=>s.split(/[?#]/)[0].replace(/\/$/,'').split('/').pop()).filter(s=>/^\w{8}$/.test(s)))];
 /* Kjenner att sendinga på namn, adresse (slug) og spelform. Alt som ikkje er kvinneklassen, tel som open klasse. */
 const kindOf=(n,tc='')=>{const s=String(n).replace(/rapid\W*(?:and|og)?\W*blitz/ig,' ');if(/women|kvinn|girl/i.test(s))return'';return/blitz|\blyn/i.test(s)?'b':/rapid|hurtig/i.test(s)?'r':/blitz/i.test(tc)||/^\s*3\D+2\b/.test(tc)?'b':/rapid/i.test(tc)||/^\s*15\D+10\b/.test(tc)?'r':''};
@@ -161,25 +163,38 @@ const isKo=s=>/stage[\s-]*2|knock|play-?off|tie-?break|final|sudden|omspill|slut
 const parseGames=j=>(j.games||[]).filter(g=>g.players?.length===2).map(g=>({p:g.players.map(who),q:g.players.map(q=>who(q)||'x'+(q.fideId||norm(q.name||''))),s:g.status}));
 const roundNo=r=>+((String(r.slug||'').match(/(?:round|rd)-?(\d+)/i)||String(r.name).match(/(?:round|runde|rd|ronde|partie)\D*(\d+)/i)||[])[1]||0);
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-let tours=null,tourAt=0,tourSrc='';
+let tours=null,tourAt=0,tourSrc='',usikker=false;
 const les=(t,x='')=>{const s=[t?.name,t?.slug,x].filter(Boolean).join(' '),i=t?.info||{};return{id:t.id,name:[x,t?.name].filter(Boolean).sort((a,b)=>b.length-a.length)[0]||t.id,k:kindOf(s,[i.fideTC,i.tc].filter(Boolean).join(' ')),ko:isKo(s)}};
 const kjend=LS.get('sending3',{});
 async function groupOf(id){const j=await lj('-/-/'+id),t=j.tour,o=new Map();if(!t?.id)return{j,tours:[]};const full=await lj(t.id),g=[full.group,j.group].find(g=>Array.isArray(g?.tours))?.tours||[],eg={...t,...(full.tour||{})};
 o.set(t.id,les(eg,g.find(e=>e.id===t.id)?.name));
 for(const e of g){if(!e?.id||o.has(e.id))continue;if(kjend[e.id]){o.set(e.id,kjend[e.id]);continue}if(/women|kvinn/i.test(e.name)){o.set(e.id,{id:e.id,name:e.name,k:'',ko:false});continue}
-let v=les(e);try{await pause(120);v=les({...e,...((await lj(e.id)).tour||{}),id:e.id},e.name)}catch(x){}if(v.k)kjend[e.id]=v;o.set(e.id,v)}
+let v=les(e);try{await pause(120);v=les({...e,...((await lj(e.id)).tour||{}),id:e.id},e.name);if(v.k)kjend[e.id]=v}catch(x){usikker=true}o.set(e.id,v)}
 LS.set('sending3',kjend);return{j,tours:[...o.values()]}}
 const useTours=l=>l.filter(t=>t.k);
-async function findTours(){const ids=srcIds();if(tours&&tourSrc===ids.join()&&Date.now()-tourAt<6e5)return tours;const o=new Map();for(const id of ids)for(const t of useTours((await groupOf(id)).tours))o.set(t.id,t);tours=[...o.values()];tourAt=Date.now();tourSrc=ids.join();return tours}
-let busy=false;async function poll(force){if(busy||(!force&&document.hidden))return;const k=[...D5].reverse().find(started);if(!k||Date.now()>dl(5)+4*864e5)return;busy=true;
-const ferdig=LS.get('ferdig',[]);
-try{const on=[];for(const t of await findTours()){if(t.k==='b'&&DAYS[k].k==='r'||ferdig.includes(t.id))continue;
-const j=await lj(t.id);for(const r of j.rounds||[]){const ko=t.ko||isKo(r.name+' '+(r.slug||'')),n=ko?0:roundNo(r);if((!ko&&(!n||n>(t.k==='r'?13:19)))||live[r.id]?.f)continue;if(!r.finished&&!r.ongoing&&!(r.startsAt&&r.startsAt<Date.now()))continue;
-await pause(120);const gs=parseGames(await lj('-/-/'+r.id)),g=[];let open=0;for(const x of gs){const s=PT[x.s];if(!s){open++;continue}g.push([x.q[0],x.q[1],s[0]])}
-if(open&&!r.finished&&!ko)on.push(n);live[r.id]={t:t.id,k:t.k,n,ko,g,o:open,s:r.startsAt||0,f:!!r.finished&&gs.length>0&&(!open||Date.now()-r.startsAt>108e5)}}
-if(t.k!==DAYS[k].k&&(j.rounds||[]).every(r=>r.finished))ferdig.push(t.id)}
-LS.set('ferdig',ferdig);liveInfo={at:Date.now(),err:'',on:[...new Set(on)]};}catch(e){liveInfo.err=e.message==='Failed to fetch'?'Får ikkje kontakt med Lichess.':e.message}
-busy=false;LS.set('live2',live);buildScores();rLag();rTab();if(isAdm)rAuto()}
+async function findTours(){const ids=srcIds();if(tours&&tourSrc===ids.join()&&Date.now()-tourAt<6e5)return tours;usikker=false;const o=new Map();for(const id of ids)for(const t of useTours((await groupOf(id)).tours))o.set(t.id,t);tours=[...o.values()];tourAt=usikker?0:Date.now();tourSrc=ids.join();return tours}
+let busy=false,att=0,manglar=0,teikna=0;
+const nyePoeng=now=>{buildScores();if(!now&&Date.now()-teikna<1500)return;teikna=Date.now();rLag();rTab();if(isAdm)rAuto()};
+async function poll(force){if(busy||(!force&&document.hidden))return;const k=[...D5].reverse().find(started);if(!k||Date.now()>dl(5)+4*864e5)return;busy=true;clearTimeout(att);
+const ferdig=LS.get('ferdig',[]).filter(id=>Object.values(live).some(r=>r.t===id)),on=[],ko=[];let err='';
+try{await felles();const tl=await findTours();if(usikker)err='Får ikkje henta alt frå Lichess.';
+for(const t of tl){if(t.k==='b'&&DAYS[k].k==='r'||ferdig.includes(t.id))continue;let j;try{j=await lj(t.id)}catch(e){err=e.message;if(err===VENT)break;continue}
+const rs=j.rounds||[];t.alle=t.k!==DAYS[k].k&&rs.every(r=>r.finished);t.feil=0;
+for(const r of rs){const x=t.ko||isKo(r.name+' '+(r.slug||'')),n=x?0:roundNo(r);if((!x&&(!n||n>(t.k==='r'?13:19)))||live[r.id]?.f)continue;if(!r.finished&&!r.ongoing&&!(r.startsAt&&r.startsAt<Date.now()))continue;ko.push({t,r,x,n})}}
+manglar=ko.filter(q=>q.r.finished&&!live[q.r.id]).length;if(manglar)rTab();
+for(const {t,r,x,n} of ko){if(live[r.id]?.f)continue;const ny=!live[r.id];
+try{await pause(150);const gs=parseGames(await lj('-/-/'+r.id)),g=[];let open=0;for(const y of gs){const s=PT[y.s];if(!s){open++;continue}g.push([y.q[0],y.q[1],s[0]])}
+if(open&&!r.finished&&!x)on.push(n);live[r.id]={t:t.id,k:t.k,n,ko:x,g,o:open,s:r.startsAt||0,f:!!r.finished&&gs.length>0&&(!open||Date.now()-r.startsAt>108e5)};
+if(ny&&r.finished&&manglar)manglar--;LS.set('live2',live);nyePoeng()}catch(e){t.feil=1;err=e.message;if(err===VENT)break}}
+if(!err)for(const t of tl)if(t.alle&&!t.feil&&!ferdig.includes(t.id))ferdig.push(t.id);LS.set('ferdig',ferdig)}catch(e){err=e.message}
+liveInfo=err?{...liveInfo,err}:{at:Date.now(),err:'',on:[...new Set(on)]};
+busy=false;nyePoeng(true);if(err)att=setTimeout(poll,wait>Date.now()?wait-Date.now()+1500:15e3);if(isAdm)delPoeng()}
+/* Felles kopi av ferdige rundar. Telefonen til arrangøren legg han ut, alle andre hentar han, så ein ny telefon slepp å hente alt frå Lichess. */
+let fellesAt=0,delt=null,delar=false;
+const lesDelt=async()=>{const o={};for(const k of ['r','b']){const s=await F.getDoc(F.doc(F.db,'config','rundar_'+k));o[k]=s.exists()?JSON.parse(s.data().j):{}}return o};
+async function felles(){if(!F||Date.now()-fellesAt<6e5)return;fellesAt=Date.now();try{delt=await Promise.race([lesDelt(),pause(8e3).then(()=>{throw 0})]);let n=0;for(const k of ['r','b'])for(const id in delt[k]){const r=delt[k][id];if(!live[id]?.f&&r?.f&&r.k===k&&Array.isArray(r.g)){live[id]=r;n++}}if(n){LS.set('live2',live);nyePoeng(true)}}catch(e){fellesAt=0}}
+async function delPoeng(){if(!F||!isAdm||delar)return;delar=true;try{const fr={r:{},b:{}};for(const id in live)if(live[id].f)fr[live[id].k][id]=live[id];
+if(!delt||['r','b'].some(k=>Object.keys(fr[k]).some(id=>!delt[k][id]))){const s=await lesDelt();for(const k of ['r','b']){if(!Object.keys(fr[k]).some(id=>!s[k][id]))continue;const u={...s[k],...fr[k]},t=JSON.stringify(u);if(t.length>9e5)continue;await F.setDoc(F.doc(F.db,'config','rundar_'+k),{j:t,at:F.serverTimestamp()});s[k]=u}delt=s}}catch(e){}delar=false}
 buildScores();
 
 /* Eget lag */
@@ -228,7 +243,7 @@ const t={};for(const i in c.t)t[i]={...c.t[i],d:{}};
 for(const k of D5){if(!started(k))break;let l=LS.get('day'+k,null);if(!l){l={};(await F.getDocs(F.collection(F.db,'days',String(k),'lineups'))).forEach(s=>{const d=s.data();l[s.id]={p:d.p,c:d.c,x:d.x}});LS.set('day'+k,l)}for(const i in l)if(t[i])t[i].d[k]=l[i]}
 if(me===uid){if(own)t[uid]=own;teams=t;ready=true;loadErr='';syncAt=Date.now()}}catch(e){loadErr='Tabellen kunne ikkje oppdaterast. Sjekk nettsambandet og prøv igjen.'}
 syncing=false;rLag();rTab();if(isAdm)rAl()}
-function liveText(){const k=[...D5].reverse().find(started);if(!k)return'Resultata kjem frå Lichess når første runde startar 26. desember kl. 12.00.';if(liveInfo.err)return liveInfo.err+' Viser siste kjende resultat.';if(!liveInfo.at)return'Hentar resultat frå Lichess …';
+function liveText(){const k=[...D5].reverse().find(started);if(!k)return'Resultata kjem frå Lichess når første runde startar 26. desember kl. 12.00.';if(manglar)return`Hentar resultat, ${manglar} ${manglar===1?'runde':'rundar'} igjen. Poenga er ikkje komplette enno.`+(liveInfo.err===VENT?' Lichess ber oss vente litt, så dette held fram av seg sjølv om eitt minutt.':'');if(liveInfo.err)return liveInfo.err+' Viser siste kjende resultat.';if(!liveInfo.at)return'Hentar resultat frå Lichess …';
 return(liveInfo.on.length?`Runde ${liveInfo.on.join(', ')} blir spelt no. `:'')+'Oppdatert kl. '+new Date(liveInfo.at).toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})+' frå Lichess.'}
 function rTab(){$('live').textContent=liveText();$('terr').textContent=loadErr;const op=new Set([...document.querySelectorAll('.row[open]')].map(e=>e.dataset.id));
 const last=[...D5].reverse().find(k=>started(k)&&hasData(k))||0;
@@ -251,7 +266,7 @@ if(!p||p.del){const r=LS.get('reg',{}),m=(u.displayName||r.m||'Spelar').slice(0,
 const d={};await Promise.all(D5.map(async k=>{const x=await F.getDoc(F.doc(F.db,'days',String(k),'lineups',id));if(x.exists()){const y=x.data();d[k]={p:y.p,c:y.c,x:y.x}}}));
 if(user!==u)return;own={n:p.n,m:p.m,l:p.l||'',d};uid=id;teams={[id]:own};
 const q=LS.get('draft',null);if(q&&!Object.keys(d).length&&dcl(q.draft)){draft=dcl(q.draft);isSug=false;dirty=true;$('tn').value=own.n;$('mn').value=own.m;}
-isAdm=await F.getDoc(F.doc(F.db,'admin','ping')).then(()=>true,()=>false);$('navadm').hidden=!isAdm;if(isAdm)adm.day=[...D5].reverse().find(started)||1;LS.set('harkonto',1);authKlar=true;const tom=!Object.keys(d).length,bygd=!!(q&&dcl(q.draft))&&!problems(draft).length;if(location.hash==='#konto')location.hash='#lag';kay('');rAll();rKonto();page();sync(true);if(tom&&bygd&&openDay())await save();if(tom)tilBrett()}
+isAdm=await F.getDoc(F.doc(F.db,'admin','ping')).then(()=>true,()=>false);$('navadm').hidden=!isAdm;if(isAdm)delPoeng();if(isAdm)adm.day=[...D5].reverse().find(started)||1;LS.set('harkonto',1);authKlar=true;const tom=!Object.keys(d).length,bygd=!!(q&&dcl(q.draft))&&!problems(draft).length;if(location.hash==='#konto')location.hash='#lag';kay('');rAll();rKonto();page();sync(true);if(tom&&bygd&&openDay())await save();if(tom)tilBrett()}
 function leave(){uid=null;own=null;isAdm=false;teams={};ready=false;syncAt=0;$('navadm').hidden=true;rAll();rKonto();page()}
 $('ny').onclick=()=>{mode='ny';kay('');rKonto()};$('inn').onclick=()=>{mode='inn';kay('');rKonto()};
 $('kform').onsubmit=async e=>{e.preventDefault();const em=$('kem').value.trim(),pw=$('kpw').value,n=$('ktn').value.trim(),m=$('kmn').value.trim();
@@ -389,7 +404,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();ch
 
 /* Firebase */
 if(C.firebase?.apiKey&&!/LIM/.test(C.firebase.apiKey)){const V='https://www.gstatic.com/firebasejs/10.14.1/';
-try{const [a,b,c]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(V+f)));const ap=a.initializeApp(C.firebase);F={...b,...c,auth:b.getAuth(ap),db:c.getFirestore(ap)};F.auth.languageCode='no';rKonto();
+try{const [a,b,c]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(V+f)));const ap=a.initializeApp(C.firebase);F={...b,...c,auth:b.getAuth(ap),db:c.getFirestore(ap)};F.auth.languageCode='no';rKonto();felles();
 F.onSnapshot(F.collection(F.db,'results'),s=>{results={};s.forEach(d=>{const k=+d.id.slice(1);if(DAYS[k])results[k]=d.data()});rAll()},()=>{});
 F.onSnapshot(F.doc(F.db,'config','main'),s=>{const d=s.exists()?s.data():{},o=cfg.src;cfg={out:Array.isArray(d.out)?d.out:[],src:d.src||''};if(o!==cfg.src){tours=null;poll()}rAll()},()=>{});
 F.onAuthStateChanged(F.auth,async u=>{user=u;authKlar=true;if(!u){LS.del('harkonto');leave();return}rKonto();rStart();if(u.emailVerified)try{await enter()}catch(e){kay('Fekk ikkje henta laget ditt. Sjekk nettsambandet og last sida på nytt.')}else{rLag()}})}
