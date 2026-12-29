@@ -173,6 +173,12 @@ let v=les(e);try{await pause(120);v=les({...e,...((await lj(e.id)).tour||{}),id:
 LS.set('sending3',kjend);return{j,tours:[...o.values()]}}
 const useTours=l=>l.filter(t=>t.k);
 async function findTours(){const ids=srcIds();if(tours&&tourSrc===ids.join()&&Date.now()-tourAt<6e5)return tours;usikker=false;const o=new Map();for(const id of ids)for(const t of useTours((await groupOf(id)).tours))o.set(t.id,t);tours=[...o.values()];tourAt=usikker?0:Date.now();tourSrc=ids.join();return tours}
+/* Kva skjer med spelaren no: 'gar' (parti i gang), 'vant', 'remis' eller 'tap' i siste runde */
+function stode(id){const k=[...D5].reverse().find(started);if(!k)return'';const d=DAYS[k],rs=Object.values(live).filter(r=>r.k===d.k&&(r.ko||r.n>=d.lo&&r.n<=d.mx));
+if(rs.some(r=>r.lp?.includes(id)&&Date.now()-r.u<3e5))return'gar';const s=rs.filter(r=>!r.ko&&(r.g.length||r.lp?.length)),n=Math.max(0,...s.map(r=>r.n)),t=Math.max(0,...s.filter(r=>r.n===n).map(r=>r.s));
+if(!n||Date.now()-t>(d.k==='b'?27e5:54e5))return'';const v=scores[d.k][id]?.[n];return v===1?'vant':v===.5?'remis':v===0?'tap':''}
+const STO={gar:['LIVE','spelar no'],vant:['1','vann siste runde'],remis:['½','remis i siste runde'],tap:['0','tapte siste runde']};
+const stM=id=>{const s=stode(id);return s?`<span class="sr ${s}" role="img" aria-label="${STO[s][1]}">${STO[s][0]}</span>`:''};
 let busy=false,att=0,manglar=0,teikna=0;
 const nyePoeng=now=>{buildScores();if(!now&&Date.now()-teikna<1500)return;teikna=Date.now();rLag();rTab();if(isAdm)rAuto()};
 async function poll(force){if(busy||(!force&&document.hidden))return;const k=[...D5].reverse().find(started);if(!k||Date.now()>dl(5)+4*864e5)return;busy=true;clearTimeout(att);
@@ -183,8 +189,8 @@ const rs=j.rounds||[];t.alle=t.k!==DAYS[k].k&&rs.every(r=>r.finished);t.feil=0;
 for(const r of rs){const x=t.ko||isKo(r.name+' '+(r.slug||'')),n=x?0:roundNo(r);if((!x&&(!n||n>(t.k==='r'?13:19)))||live[r.id]?.f)continue;if(!r.finished&&!r.ongoing&&!(r.startsAt&&r.startsAt<Date.now()))continue;ko.push({t,r,x,n})}}
 manglar=ko.filter(q=>q.r.finished&&!live[q.r.id]).length;if(manglar)rTab();
 for(const {t,r,x,n} of ko){if(live[r.id]?.f)continue;const ny=!live[r.id];
-try{await pause(150);const gs=parseGames(await lj('-/-/'+r.id)),g=[];let open=0;for(const y of gs){const s=PT[y.s];if(!s){open++;continue}g.push([y.q[0],y.q[1],s[0]])}
-if(open&&!r.finished&&!x)on.push(n);live[r.id]={t:t.id,k:t.k,n,ko:x,g,o:open,s:r.startsAt||0,f:!!r.finished&&gs.length>0&&(!open||Date.now()-r.startsAt>108e5)};
+try{await pause(150);const gs=parseGames(await lj('-/-/'+r.id)),g=[],lp=[];let open=0;for(const y of gs){const s=PT[y.s];if(!s){open++;lp.push(...y.q.filter(i=>M.has(i)));continue}g.push([y.q[0],y.q[1],s[0]])}
+if(open&&!r.finished&&!x)on.push(n);live[r.id]={t:t.id,k:t.k,n,ko:x,g,o:open,lp:!r.finished&&(r.ongoing||g.length)?lp:[],u:Date.now(),s:r.startsAt||0,f:!!r.finished&&gs.length>0&&(!open||Date.now()-r.startsAt>108e5)};
 if(ny&&r.finished&&manglar)manglar--;LS.set('live2',live);nyePoeng()}catch(e){t.feil=1;err=e.message;if(err===VENT)break}}
 if(!err)for(const t of tl)if(t.alle&&!t.feil&&!ferdig.includes(t.id))ferdig.push(t.id);LS.set('ferdig',ferdig)}catch(e){err=e.message}
 liveInfo=err?{...liveInfo,err}:{at:Date.now(),err:'',on:[...new Set(on)]};
@@ -209,7 +215,7 @@ const pcs=(t,x='')=>`<svg viewBox="-48 ${x?-186:-168} 96 ${x?192:174}" aria-hidd
 let sel=null,fyr=null;
 function rBoard(){const k=openDay(),s=draft.s,old=fyr||new Set(draft.p),har=started(1)&&D5.some(hasData);sel=null;
 $('board').innerHTML=s.map((i,j)=>{const c=j===3,cl=`slot r${j<2?0:j<5?1:2}${[0,1,5,6].includes(j)?' e':''}${[2].includes(j)?' lf':j===4?' rt':''}`;if(!i)return`<div class="${cl} x${c?' c':''}"><button class="p" data-tom="${j}" aria-label="${c?'Vel kaptein':'Legg til spelar'}" ${k?'':'disabled'}>${pcs(c?'wk':'wp',c?'hat':'')}<div class="tag">${c?'Kaptein':'Spelar'}<span>+ Legg til</span></div></button></div>`;const p=M.get(i),ut=cfg.out.includes(i),v=sel===i;
-return`<div class="${cl}${c?' c':''}${v?' v':''}${ut?' ut':''}${old.has(i)?'':' ny'}"><button class="p" data-v="${i}" aria-haspopup="dialog" aria-label="${esc(p.n)}${c?', kaptein':''}, ${f1(p.pr)} millionar">${pcs('w'+(c?'k':kind(p)),c?'hat':'')}${c?`<div class="mrk">${draft.x&&!tripUsed()?'×3':'×2'}</div>`:''}<div class="tag num${short(p).length>12?' l':''}">${esc(short(p))}<span>${ut?'Trekt':`${p.f} · ${f1(p.pr)} mill.`}</span>${har?`<span class="pg">${pn(tot(i))} p</span>`:''}</div></button>${v?`<div class="pop"><b>${esc(p.n)}</b><br>Hurtig ${p.r} · Lyn ${p.b}${c?'<br>Kaptein':i===NOC?'<br>Kan ikkje vere kaptein':`<button class="kp" data-c="${i}">Gjer til kaptein</button>`}<button data-b="${j}">Byt spelar</button><button data-r="${i}">Ta ut av laget</button></div>`:''}</div>`}).join('');fyr=new Set(draft.p)}
+return`<div class="${cl}${c?' c':''}${v?' v':''}${ut?' ut':''}${old.has(i)?'':' ny'}"><button class="p" data-v="${i}" aria-haspopup="dialog" aria-label="${esc(p.n)}${c?', kaptein':''}, ${f1(p.pr)} millionar${stode(i)?', '+STO[stode(i)][1]:''}">${pcs('w'+(c?'k':kind(p)),c?'hat':'')}${c?`<div class="mrk">${draft.x&&!tripUsed()?'×3':'×2'}</div>`:''}<div class="tag num${short(p).length>12?' l':''}">${esc(short(p))}<span>${ut?'Trekt':`${p.f} · ${f1(p.pr)} mill.`}</span>${stM(i)}${har?`<span class="pg">${pn(tot(i))} p</span>`:''}</div></button>${v?`<div class="pop"><b>${esc(p.n)}</b><br>Hurtig ${p.r} · Lyn ${p.b}${c?'<br>Kaptein':i===NOC?'<br>Kan ikkje vere kaptein':`<button class="kp" data-c="${i}">Gjer til kaptein</button>`}<button data-b="${j}">Byt spelar</button><button data-r="${i}">Ta ut av laget</button></div>`:''}</div>`}).join('');fyr=new Set(draft.p)}
 /* Spelarkort med poeng dag for dag */
 const spelt=k=>new Set(Object.values(live).filter(r=>r.k===DAYS[k].k&&!r.ko&&r.g.length&&r.n>=DAYS[k].lo&&r.n<=DAYS[k].mx).map(r=>r.n)).size;
 function dagH(id){let o='';for(const k of D5){if(!started(k))break;const d=DAYS[k],f=k>1&&DAYS[k-1].k===d.k?cumAt(id,k-1):0,g=Math.max(0,cumAt(id,k)-f),pl=k===3||k===5?placeOf(id,k):0,b=pl?bonus(pl):0,n=spelt(k);
@@ -279,7 +285,7 @@ if(!d){$('lvb').innerHTML='<div class="lvi"><div><h3>Laget er hemmeleg enno</h3>
 let o=`<div id="lvd" role="group" aria-label="Speledag">${b.days.map(x=>`<button class="num" data-k="${x.k}" aria-pressed="${x===d}">${DAYS[x.k].d}<b>${pn(x.pts)}</b></button>`).join('')}</div>`;
 if(d.none)o+='<div class="lvi"><div><h3>Ikkje noko lag denne dagen</h3><p>Laget var ikkje lagra før fristen, eller det var ikkje gyldig.</p></div></div>';
 else{const l=lineup(lvId,d.k),v=new Map(d.ps.map(p=>[p.i,p])),mb=!meg&&uid&&teams[uid]?brk(uid).days.find(x=>x.k===d.k):null,mine=new Set(mb&&!mb.none?mb.ps.map(p=>p.i):[]),har=hasData(d.k);
-o+=`${lvGarl}<div class="board">${lvBak}<div class="lvg">${lay(l).s.map((i,q)=>{const p=M.get(i),c=i===l.c,s=v.get(i);return`<div class="slot r${q<2?0:q<5?1:2}${[0,1,5,6].includes(q)?' e':''}${c?' c':''}"><button class="p" data-s="${i}" aria-haspopup="dialog">${pcs('w'+(c?'k':kind(p)),c?'hat':'')}${c?`<div class="mrk">${d.x?'×3':'×2'}</div>`:''}<div class="tag num${short(p).length>12?' l':''}">${esc(short(p))}<span>${p.f} · ${f1(p.pr)} mill.</span>${har?`<span class="pg${s.v?'':' nul'}">${pn(s.v)}</span>`:''}</div></button></div>`}).join('')}</div></div>`;
+o+=`${lvGarl}<div class="board">${lvBak}<div class="lvg">${lay(l).s.map((i,q)=>{const p=M.get(i),c=i===l.c,s=v.get(i);return`<div class="slot r${q<2?0:q<5?1:2}${[0,1,5,6].includes(q)?' e':''}${c?' c':''}"><button class="p" data-s="${i}" aria-haspopup="dialog">${pcs('w'+(c?'k':kind(p)),c?'hat':'')}${c?`<div class="mrk">${d.x?'×3':'×2'}</div>`:''}<div class="tag num${short(p).length>12?' l':''}">${esc(short(p))}<span>${p.f} · ${f1(p.pr)} mill.</span>${d===b.days[b.days.length-1]?stM(i):''}${har?`<span class="pg${s.v?'':' nul'}">${pn(s.v)}</span>`:''}</div></button></div>`}).join('')}</div></div>`;
 const inf=[],pre=d.k>1?lineup(lvId,d.k-1):null,k=v.get(l.c);
 inf.push([DAYS[d.k].l,har?`<b>${pn(d.pts)} poeng</b> denne dagen. ${esc(M.get(l.c).n)} var ${d.x?'trippelkaptein':'kaptein'} og gav ${pn(k.v)}.${d.ex?` ${pn(d.ex)} poeng er trekte for ekstra byte.`:''}`:`Ingen resultat enno. ${esc(M.get(l.c).n)} er ${d.x?'trippelkaptein':'kaptein'}.`]);
 if(pre){const inn=l.p.filter(i=>!pre.p.includes(i)),ut=pre.p.filter(i=>!l.p.includes(i));inf.push(['Byte før denne dagen',inn.length?`<b>Inn:</b> ${navn(inn)}<br><b>Ut:</b> ${navn(ut)}`:'Ingen byte.'])}
@@ -443,7 +449,7 @@ for(const t of [300,1000,2500])setTimeout(()=>{for(const i of ['q','vq'])if($(i)
 function rAll(){loadMine();rLag();rTab();rStart();iBar();if(isAdm&&!adm.dirty){loadAdm();rAdm()}}
 {const q=LS.get('draft',null);if(q&&dcl(q.draft)){draft=dcl(q.draft);isSug=false;$('tn').value=q.n||'';$('mn').value=q.m||'';}}
 if(!authKlar&&C.firebase?.apiKey){own=LS.get('meg',null);teams=lager()}
-page();tick();setInterval(tick,1000);rKonto();poll();setInterval(poll,6e4);
+page();tick();setInterval(tick,1000);rKonto();poll();let pn2=0;setInterval(()=>{if(++pn2%2===0||liveInfo.on?.length)poll()},3e4);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();checkVer(true);if(!$('p-tabell').hidden)sync()}});
 
 /* Firebase */
