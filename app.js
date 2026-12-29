@@ -192,34 +192,36 @@ const c=s.slice(1).filter(x=>x[0]!=='.'),p=s.slice(1).find(x=>x[0]==='.'),r=(x,y
 if(s[0]==='h')o=c.map((k,i)=>r(0,i*S,22,S+.3,k)).join('');if(s[0]==='v')o=c.map((k,i)=>r(i*S,0,S+.3,22,k)).join('');if(s[0]==='x')o=r(0,0,22,22,c[0])+r(5,0,6,22,c[1])+r(0,8,22,6,c[1])+r(6.6,0,2.8,22,c[2])+r(0,9.6,22,2.8,c[2]);if(s[0]==='p')o=r(0,0,22,22,c[0])+(f==='SUI'?r(9,5,4,12,c[1])+r(5,9,12,4,c[1]):r(9,0,4,22,c[1])+r(0,9,22,4,c[1]));if(s[0]==='o')o=r(0,0,22,22,c[0])+`<circle cx="11" cy="11" r="5" fill="#${c[1]}"/>`;
 if(f==='CHN'||f==='VIE')o=r(0,0,22,22,c[0])+`<path d="M11 4.6l1.9 4.2 4.6.5-3.4 3.1.9 4.5-4-2.3-4 2.3.9-4.5-3.4-3.1 4.6-.5z" fill="#${c[1]}"/>`;if(f==='USA')o+=r(0,0,11,12.6,'3c3b6e');if(f==='UAE')o+=r(0,0,6,22,'f00');if(f==='CZE')o+='<path d="M0 0L11 11L0 22z" fill="#11457e"/>';if(f==='TUR')o+='<circle cx="12.8" cy="11" r="4" fill="#e30a17"/>';if(p)o+=`<circle cx="11" cy="11" r="${c.length>5?3:3.2}" fill="#${p.slice(1)}"/>`;return B+o+'</svg>'}
 const folk=i=>{const p=M.get(i);if(p)return[p.n,p.f];const v=NV[i];if(!v)return['Ukjend spelar',''];const [e,f]=v[0].split(',').map(x=>x.trim());return[f?f+' '+e:e,v[1]]};
-let navnTry=0;async function hentNavn(){for(const k of ['b','r']){const a=auto[k];if(!a||navnTry>3||!Object.keys(a.rk).some(i=>a.rk[i]<=10&&!M.has(i)&&!NV[i]))continue;navnTry++;const rs=Object.entries(live).filter(([,r])=>r.k===k&&!r.ko&&r.g.length),n=Math.max(...rs.map(([,r])=>r.n));for(const [id,r] of rs)if(r.n===n)try{await pause(150);parseGames(await lj('-/-/'+id))}catch(e){return}}}
-function stilling(dg,mitt){const k=DAYS[dg].k,a=auto[k];if(!a)return'';const pt=i=>Object.values(scores[k][i]).reduce((x,y)=>x+y,0),alle=Object.keys(a.rk).sort((x,y)=>a.rk[x]-a.rk[y]),me=new Set(mitt),topp=alle.slice(0,10),resten=alle.slice(10).filter(i=>me.has(i)||M.get(i)?.f==='NOR');
+let navnTry=0,stN=10;async function hentNavn(){for(const k of ['b','r']){const a=auto[k];if(!a)continue;for(let t=0;t<4&&navnTry<16;t++){const m=Object.keys(a.rk).find(i=>a.rk[i]<=stN&&!M.has(i)&&!NV[i]);if(!m)break;const r=Object.entries(live).filter(([,r])=>r.k===k&&!r.ko&&r.g.some(g=>g[0]===m||g[1]===m)).sort((x,y)=>y[1].n-x[1].n)[0];if(!r)break;navnTry++;try{await pause(150);parseGames(await lj('-/-/'+r[0]));if(!NV[m])break}catch(e){return}}}}
+function stilling(dg,mitt){const k=DAYS[dg].k,a=auto[k];if(!a)return'';const pt=i=>Object.values(scores[k][i]).reduce((x,y)=>x+y,0),alle=Object.keys(a.rk).sort((x,y)=>a.rk[x]-a.rk[y]),me=new Set(mitt),topp=alle.slice(0,stN),att=Math.min(10,alle.length-topp.length);
 const rs=Object.values(live).filter(r=>r.k===k&&!r.ko&&(r.g.length||r.lp?.length)),n=Math.max(...rs.map(r=>r.n)),gar=rs.some(r=>r.n===n&&!r.f&&r.o&&Date.now()-r.u<3e5);
-const rad=(i,g)=>{const [nm,f]=folk(i),m=M.has(i),L=stode(i)==='gar'&&k===DAYS[siste()].k,inn=`<span>${a.rk[i]}</span>${flagg(f)}<span>${esc(nm)}${L?'<i class="sml" role="img" aria-label="spelar no"></i>':''}</span><span>${halv(pt(i))}</span>`;return`<li class="${me.has(i)?'min':''}${g?' gap':''}">${m?`<button class="rd num" data-s="${i}" aria-haspopup="dialog">${inn}</button>`:`<div class="rd num">${inn}</div>`}</li>`};
-return`<section class="stl" aria-label="Stillinga"><header><h3>Stillinga i ${k==='r'?'hurtigsjakken':'lynsjakken'}</h3><span>${a.ok?'Sluttresultat':gar?`Runde ${n} går no`:`Etter runde ${n}`}</span></header><ol>${topp.map(i=>rad(i)).join('')}${resten.map((i,q)=>rad(i,!q)).join('')}</ol><footer><i></i>Spelarane på laget ditt</footer></section>`}
+const rad=i=>{const [nm,f]=folk(i),m=M.has(i),L=stode(i)==='gar'&&k===DAYS[siste()].k,inn=`<span>${a.rk[i]}</span>${flagg(f)}<span>${esc(nm)}${L?'<i class="sml" role="img" aria-label="spelar no"></i>':''}</span><span>${halv(pt(i))}</span>`;return`<li class="${me.has(i)?'min':''}">${m?`<button class="rd num" data-s="${i}" aria-haspopup="dialog">${inn}</button>`:`<div class="rd num">${inn}</div>`}</li>`};
+return`<section class="stl" aria-label="Stillinga"><header><h3>Stillinga i ${k==='r'?'hurtigsjakken':'lynsjakken'}</h3><span>${a.ok?'Sluttresultat':gar?`Runde ${n} går no`:`Etter runde ${n}`}</span></header><ol>${topp.map(i=>rad(i)).join('')}</ol>${att>0||stN>10?`<div class="stk">${att>0?`<button data-m="10">Vis ${att} til</button>`:''}${stN>10?'<button data-m="0">Vis berre topp 10</button>':''}</div>`:''}<footer><i></i>Spelarane på laget ditt</footer></section>`}
+const lik=g=>g.map(x=>x.join()).sort().join(';');
 let busy=false,att=0,manglar=0,teikna=0;
 const nyePoeng=now=>{buildScores();if(!now&&Date.now()-teikna<1500)return;teikna=Date.now();rLag();rTab();if(isAdm)rAuto()};
 async function poll(force){if(busy||(!force&&document.hidden))return;const k=[...D5].reverse().find(started);if(!k||Date.now()>dl(5)+4*864e5)return;busy=true;clearTimeout(att);
 const ferdig=LS.get('ferdig',[]).filter(id=>Object.values(live).some(r=>r.t===id)),on=[],ko=[];let err='';
 try{await felles();const tl=await findTours();if(usikker)err='Får ikkje henta alt frå Lichess.';
-for(const t of tl){if(t.k==='b'&&DAYS[k].k==='r'||ferdig.includes(t.id))continue;let j;try{j=await lj(t.id)}catch(e){err=e.message;if(err===VENT)break;continue}
-const rs=j.rounds||[];t.alle=t.k!==DAYS[k].k&&rs.every(r=>r.finished);t.feil=0;
-for(const r of rs){const x=t.ko||isKo(r.name+' '+(r.slug||'')),n=x?0:roundNo(r);if((!x&&(!n||n>(t.k==='r'?13:19)))||live[r.id]?.f)continue;if(!r.finished&&!r.ongoing&&!(r.startsAt&&r.startsAt<Date.now()))continue;ko.push({t,r,x,n})}}
+tl.sort((a,b)=>(b.k===DAYS[k].k)-(a.k===DAYS[k].k)||a.ko-b.ko);for(const t of tl){t.alle=false;if(t.k==='b'&&DAYS[k].k==='r'||ferdig.includes(t.id))continue;let j;try{j=await lj(t.id)}catch(e){err=e.message;if(err===VENT)break;continue}
+const rs=j.rounds||[],sist=Math.max(0,...rs.filter(r=>r.finished||r.ongoing||r.startsAt&&r.startsAt<Date.now()).map(roundNo));t.alle=t.k!==DAYS[k].k&&rs.every(r=>r.finished);t.feil=0;
+for(const r of rs){const x=t.ko||isKo(r.name+' '+(r.slug||'')),n=x?0:roundNo(r);if((!x&&(!n||n>(t.k==='r'?13:19)))||(live[r.id]?.f&&t.k!==DAYS[k].k))continue;if(!r.finished&&!r.ongoing&&!(r.startsAt&&r.startsAt<Date.now()))continue;const l=live[r.id],al=l?Date.now()-(l.u||0):1/0;if(l&&!(l.f?al>[0,24e4,12e5][l.c||0]:(!r.finished&&(x||n>=sist-1))||al>18e4))continue;ko.push({t,r,x,n,p:!l?0:l.f?2:1})}}
+ko.sort((a,b)=>a.p-b.p||b.n-a.n);{let q=0;for(let i=0;i<ko.length;i++)if(ko[i].p===2&&++q>6)ko.splice(i--,1)}
 manglar=ko.filter(q=>q.r.finished&&!live[q.r.id]).length;if(manglar)rTab();
-for(const {t,r,x,n} of ko){if(live[r.id]?.f)continue;const ny=!live[r.id];
+for(const {t,r,x,n,p} of ko){if(live[r.id]?.f&&p!==2)continue;const ny=!live[r.id],gml=live[r.id];
 try{await pause(150);const gs=parseGames(await lj('-/-/'+r.id)),g=[],lp=[];let open=0;for(const y of gs){const s=PT[y.s];if(!s){open++;lp.push(...y.q.filter(i=>M.has(i)));continue}g.push([y.q[0],y.q[1],s[0]])}
-if(open&&!r.finished&&!x)on.push(n);live[r.id]={t:t.id,k:t.k,n,ko:x,g,o:open,lp:!r.finished&&(r.ongoing||g.length)?lp:[],u:Date.now(),s:r.startsAt||0,f:!!r.finished&&gs.length>0&&(!open||Date.now()-r.startsAt>108e5)};
+if(open&&!r.finished&&!x)on.push(n);if(gml?.f&&gs.length<gml.g.length)continue;live[r.id]={t:t.id,k:t.k,n,ko:x,g,o:open,lp:!r.finished&&(r.ongoing||g.length)?lp:[],u:Date.now(),s:r.startsAt||0,f:!!r.finished&&gs.length>0&&(!open||Date.now()-r.startsAt>108e5)};{const l=live[r.id];l.c=!l.f?0:gml?.f&&lik(gml.g)===lik(g)?(gml.c||0)+1:1}
 if(ny&&r.finished&&manglar)manglar--;LS.set('live2',live);nyePoeng()}catch(e){t.feil=1;err=e.message;if(err===VENT)break}}
-if(!err)for(const t of tl)if(t.alle&&!t.feil&&!ferdig.includes(t.id))ferdig.push(t.id);LS.set('ferdig',ferdig)}catch(e){err=e.message}
+for(const t of tl)if(t.alle&&!t.feil&&!ferdig.includes(t.id))ferdig.push(t.id);LS.set('ferdig',ferdig)}catch(e){err=e.message}
 if(!err)await hentNavn();if(navnNy){navnNy=false;LS.set('navn',NV)}
 liveInfo=err?{...liveInfo,err}:{at:Date.now(),err:'',on:[...new Set(on)]};
 busy=false;nyePoeng(true);if(err)att=setTimeout(poll,wait>Date.now()?wait-Date.now()+1500:15e3);if(isAdm)delPoeng()}
 /* Felles kopi av ferdige rundar. Telefonen til arrangøren legg han ut, alle andre hentar han, så ein ny telefon slepp å hente alt frå Lichess. */
 let fellesAt=0,delt=null,delar=false;
 const lesDelt=async()=>{const o={};for(const k of ['r','b']){const s=await F.getDoc(F.doc(F.db,'config','rundar_'+k));o[k]=s.exists()?JSON.parse(s.data().j):{}}return o};
-async function felles(){if(!F||Date.now()-fellesAt<6e5)return;fellesAt=Date.now();try{delt=await Promise.race([lesDelt(),pause(8e3).then(()=>{throw 0})]);let n=0;for(const k of ['r','b'])for(const id in delt[k]){const r=delt[k][id];if(!live[id]?.f&&r?.f&&r.k===k&&Array.isArray(r.g)){live[id]=r;n++}}if(n){LS.set('live2',live);nyePoeng(true)}}catch(e){fellesAt=0}}
-async function delPoeng(){if(!F||!isAdm||delar)return;delar=true;try{const fr={r:{},b:{}};for(const id in live)if(live[id].f)fr[live[id].k][id]=live[id];
-if(!delt||['r','b'].some(k=>Object.keys(fr[k]).some(id=>!delt[k][id]))){const s=await lesDelt();for(const k of ['r','b']){if(!Object.keys(fr[k]).some(id=>!s[k][id]))continue;const u={...s[k],...fr[k]},t=JSON.stringify(u);if(t.length>9e5)continue;await F.setDoc(F.doc(F.db,'config','rundar_'+k),{j:t,at:F.serverTimestamp()});s[k]=u}delt=s}}catch(e){}delar=false}
+async function felles(){if(!F||Date.now()-fellesAt<6e5)return;fellesAt=Date.now();try{delt=await Promise.race([lesDelt(),pause(8e3).then(()=>{throw 0})]);let n=0;for(const k of ['r','b'])for(const id in delt[k]){const r=delt[k][id];if(r?.f&&r.k===k&&Array.isArray(r.g)&&(!live[id]?.f||(r.u||0)>(live[id].u||0)&&lik(r.g)!==lik(live[id].g))){live[id]=r;n++}}if(n){LS.set('live2',live);nyePoeng(true)}}catch(e){fellesAt=0}}
+async function delPoeng(){if(!F||!isAdm||delar)return;delar=true;try{const fr={r:{},b:{}},mang=(o,k,id)=>!o[k][id]||(fr[k][id].u||0)>(o[k][id].u||0)&&lik(o[k][id].g)!==lik(fr[k][id].g);for(const id in live)if(live[id].f)fr[live[id].k][id]=live[id];
+if(!delt||['r','b'].some(k=>Object.keys(fr[k]).some(id=>mang(delt,k,id)))){const s=await lesDelt();for(const k of ['r','b']){const ny=Object.keys(fr[k]).filter(id=>mang(s,k,id));if(!ny.length)continue;const u={...s[k]};for(const id of ny)u[id]=fr[k][id];const t=JSON.stringify(u);if(t.length>9e5)continue;await F.setDoc(F.doc(F.db,'config','rundar_'+k),{j:t,at:F.serverTimestamp()});s[k]=u}delt=s}}catch(e){}delar=false}
 buildScores();
 
 /* Eget lag */
@@ -318,7 +320,7 @@ const siste=()=>[...D5].reverse().find(started)||0;
 const erIdag=k=>k&&Date.now()-dl(k)<432e5;
 const harDag=()=>{const i=mi(),k=siste();return!!(i&&k&&teams[i]&&lineup(i,k))};
 const visNo=()=>!harDag()?'oppsett':!openDay()?'idag':visn||(erIdag(siste())?'idag':'oppsett');
-function rIdag(){const v=visNo(),har=harDag(),ok=openDay(),k=siste();$('idag').hidden=v!=='idag';$('oppsett').hidden=v==='idag';$('vel').hidden=!har||!ok;
+function rIdag(){const v=visNo(),har=harDag(),ok=openDay(),k=siste();$('idag').hidden=v!=='idag';$('idst').hidden=v!=='idag';$('idst').firstChild.textContent=busy&&manuell?'Hentar alle rundane på nytt …':liveText();$('oppsett').hidden=v==='idag';$('vel').hidden=!har||!ok;
 if(har&&ok)$('vel').innerHTML=`<button data-v="idag" aria-pressed="${v==='idag'}">${erIdag(k)?'Laget i dag':'Laget '+DAYS[k].d}<small>låst, poenga tel</small></button><button data-v="oppsett" aria-pressed="${v!=='idag'}">Set opp ${DAYS[ok].d}<small>${dirty?'ikkje lagra enno':'byte og kaptein'}</small></button>`;
 if(v!=='idag'){idSist='';$('idag').innerHTML='';return}
 const i=mi(),t=teams[i],b=brk(i),d=b.days.find(x=>x.k===idK)||b.days[b.days.length-1],r=rekkje.find(x=>x.i===i),x=lagDag(i,b,d,true,idBak);
@@ -326,7 +328,7 @@ const H=`<div><div class="idh"><div><h2>${esc(t.n)}</h2><p>${r?`<a href="#tabell
 if(H!==idSist){idSist=H;$('idag').innerHTML=H}}
 const tilOppsett=()=>{visn='oppsett';rIdag();rStart()};
 $('vel').onclick=e=>{const b=e.target.closest('button');if(!b)return;visn=b.dataset.v;idK=0;rIdag();rStart();$('vel').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
-$('idag').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)visSp(b.dataset.s,'');else if(b.dataset.k){idK=+b.dataset.k;rIdag();$('idag').querySelector('.lvd [aria-pressed=true]')?.focus({preventScroll:true})}else if('g'in b.dataset){tilOppsett();$('vel').scrollIntoView({block:'start'})}};
+$('idag').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m){const m=+b.dataset.m,y=scrollY;stN=m?stN+m:10;rIdag();if(m){scrollTo(0,y);$('idag').querySelector('.stk button')?.focus({preventScroll:true})}else $('idag').querySelector('.stl').scrollIntoView({block:'nearest'});if(m&&!busy){await hentNavn();if(navnNy){navnNy=false;LS.set('navn',NV);rIdag()}}return}if(b.dataset.s)visSp(b.dataset.s,'');else if(b.dataset.k){idK=+b.dataset.k;rIdag();$('idag').querySelector('.lvd [aria-pressed=true]')?.focus({preventScroll:true})}else if('g'in b.dataset){tilOppsett();$('vel').scrollIntoView({block:'start'})}};
 function lukkLag(){if(!$('lv').open)return;$('lv').close()}
 $('tab').onclick=e=>{const r=e.target.closest('.row');if(!r)return;lvId=r.dataset.id;lvK=0;visLag();$('lv').showModal();$('lvb').scrollTop=0;$('lvb').focus?.();history.pushState({lv:1},'')};
 $('lv').onclick=e=>{if(e.target===$('lv')||e.target.closest('#lvx')){lukkLag();return}const b=e.target.closest('button');if(!b)return;if(b.dataset.s)visSp(b.dataset.s,'');else if(b.dataset.k){lvK=+b.dataset.k;visLag();$('lvb').querySelector('.lvd '+'[aria-pressed=true]').focus()}else if(b.dataset.n){const r=rekkje[rekkje.findIndex(r=>r.i===lvId)+ +b.dataset.n];if(r){lvId=r.i;visLag();$('lvb').scrollTop=0}}};
@@ -424,7 +426,9 @@ $('q').oninput=$('so').onchange=$('fi').onchange=rList;
 $('rnd').onclick=()=>edit(()=>{const p=rnd();draft.s=lay({p,c:defC(p)}).s});$('clr').onclick=()=>edit(()=>draft.s=Array(N).fill(null));
 $('undo').onclick=()=>{if(hist.length){draft=JSON.parse(hist.pop());dirty=true;keep();rLag()}};
 $('trip').onchange=e=>{const v=e.target.checked;edit(()=>draft.x=v)};for(const i of ['tn','mn'])$(i).oninput=()=>{dirty=true;keep()};
-$('save').onclick=save;$('opp').onclick=()=>{sync(true);poll(true)};
+$('save').onclick=save;let manuell=false;async function hentAlt(){if(busy||manuell)return;manuell=true;const k=siste();if(k)for(const r of Object.values(live))if(r.k===DAYS[k].k)r.c=0,r.u=0;fellesAt=0;for(let i=0;i<6;i++){const p=poll(true);rIdag();await p;const kk=DAYS[k]?.k;if(liveInfo.err||!Object.values(live).some(r=>r.k===kk&&r.f&&!r.c))break}manuell=false;rIdag();sync(true)}
+$('idst').lastChild.onclick=hentAlt;
+$('opp').onclick=()=>{sync(true);poll(true)};
 const TABS=['lag','tabell','notter','regler','konto','personvern','admin'];
 function page(){let h=location.hash.slice(1);if(!TABS.includes(h)||(h==='admin'&&!isAdm))h='lag';for(const s of TABS)$('p-'+s).hidden=s!==h;$('om').hidden=h!=='lag'&&h!=='regler';document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(h==='tabell')sync();if(h==='notter')rNott();document.body.classList.toggle('under',h!=='lag');document.title=({tabell:'Tabell · ',notter:'Julenøtter · ',regler:'Reglar · ',konto:'Konto · ',personvern:'Personvern · ',admin:'Arrangør · '}[h]||'')+'Romjuls Sjakkfantasy';rStart()}
 addEventListener('hashchange',()=>{page();scrollTo(0,0)});
