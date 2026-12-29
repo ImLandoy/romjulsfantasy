@@ -177,7 +177,7 @@ async function findTours(){const ids=srcIds();if(tours&&tourSrc===ids.join()&&Da
 function stode(id){const k=[...D5].reverse().find(started);if(!k)return'';const d=DAYS[k],rs=Object.values(live).filter(r=>r.k===d.k&&(r.ko||r.n>=d.lo&&r.n<=d.mx));
 if(rs.some(r=>r.lp?.includes(id)&&Date.now()-r.u<3e5))return'gar';const s=rs.filter(r=>!r.ko&&(r.g.length||r.lp?.length)),n=Math.max(0,...s.map(r=>r.n)),t=Math.max(0,...s.filter(r=>r.n===n).map(r=>r.s));
 if(!n||Date.now()-t>(d.k==='b'?27e5:54e5))return'';const v=scores[d.k][id]?.[n];return v===1?'vant':v===.5?'remis':v===0?'tap':''}
-const STO={gar:['LIVE','spelar no'],vant:['1','vann siste runde'],remis:['½','remis i siste runde'],tap:['0','tapte siste runde']};
+const STO={gar:['LIVE','spelar no'],vant:['Seier','vann siste runde'],remis:['Remis','remis i siste runde'],tap:['Tap','tapte siste runde']};
 const stM=id=>{const s=stode(id);return s?`<span class="sr ${s}" role="img" aria-label="${STO[s][1]}">${STO[s][0]}</span>`:''};
 let busy=false,att=0,manglar=0,teikna=0;
 const nyePoeng=now=>{buildScores();if(!now&&Date.now()-teikna<1500)return;teikna=Date.now();rLag();rTab();if(isAdm)rAuto()};

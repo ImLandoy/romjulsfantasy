@@ -291,11 +291,11 @@ body.under .sky::after{content:"";position:absolute;inset:0;background:linear-gr
 
 /* Live og siste resultat */
 .lvg .tag .pg{top:-20px}
-.tag .sr{position:absolute;z-index:4;top:-23px;left:-5px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:5px;width:28px;height:28px;border-radius:14px;border:2px solid #fff;color:#fff!important;font:800 15px/1 Inter,system-ui,sans-serif!important;letter-spacing:0!important;box-shadow:0 2px 4px #0006}
-.sr.vant{background:#1f7a55}.sr.remis{background:#5b6478}.sr.tap{background:#d3122b}
-.tag .sr.gar{background:#d3122b;width:auto;height:24px;top:-21px;padding:0 8px;font-size:12px!important}.sr.gar::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:blk 1.1s ease-in-out infinite}@keyframes blk{50%{opacity:.15}}
+.tag .sr{position:absolute;z-index:4;top:-21px;left:-5px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:5px;height:24px;padding:0 8px;border-radius:12px;border:2px solid #fff;color:#fff!important;font:700 12.5px/1 Inter,system-ui,sans-serif!important;letter-spacing:0!important;white-space:nowrap;box-shadow:0 2px 4px #0006}
+.sr.vant{background:#1f7a55}.sr.remis{background:#5b6478}.sr.tap,.sr.gar{background:#d3122b}
+.sr.gar::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:blk 1.1s ease-in-out infinite}@keyframes blk{50%{opacity:.15}}
 @media(prefers-reduced-motion:reduce){.sr.gar::before{animation:none}}
-@media(max-width:480px){.tag .sr.gar{padding:0 6px;font-size:11px!important;gap:4px}}
+@media(max-width:480px){.tag .sr{padding:0 7px;font-size:12px!important;gap:4px}}
 
 /* Dagens lag på framsida */
 #vel:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--tint);border-radius:16px;padding:6px;margin-bottom:22px;max-width:620px}#vel button{background:none;color:var(--ink);border-radius:11px;padding:10px 8px;min-height:52px;font-size:17px;font-weight:700;line-height:1.2}#vel button small{display:block;font-size:13px;font-weight:500;opacity:.8}#vel [aria-pressed=true]{background:#a50d24;color:#fff}#vel button:only-child{grid-column:1/-1}
